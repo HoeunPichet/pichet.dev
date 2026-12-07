@@ -17,11 +17,19 @@ export function CopyEmail({ email }: { email: string }) {
   return (
     <>
       <button type="button" onClick={copy} className="btn" data-testid="copy-email">
-        {state === "copied" ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+        {state === "copied" ? (
+          <Check className="size-4" aria-hidden />
+        ) : (
+          <Copy className="size-4" aria-hidden />
+        )}
         {state === "copied" ? "Copied" : "Copy email"}
       </button>
       <span role="status" className="sr-only">
-        {state === "copied" ? "Email address copied to clipboard" : state === "failed" ? "Copy failed. Select the address to copy it." : ""}
+        {state === "copied"
+          ? "Email address copied to clipboard"
+          : state === "failed"
+            ? "Copy failed. Select the address to copy it."
+            : ""}
       </span>
     </>
   );

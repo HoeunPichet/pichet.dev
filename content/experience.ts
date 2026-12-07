@@ -23,7 +23,8 @@ export const experience: Experience = {
     "Hunesion Cambodia, the Phnom Penh engineering team working with Hunesion Co., Ltd. (Seoul) on enterprise cybersecurity software.",
   role: "Software Engineer",
   product: "Filtered WAF",
-  productNote: "A web application firewall product. I contribute to both its management web console and its management API.",
+  productNote:
+    "A web application firewall product. I contribute to both its management web console and its management API.",
   period: "Current",
   summary:
     "I contribute to the Manager Web and Manager API of Filtered WAF: the interfaces and services administrators use to configure and operate the product. The work sits where security, enterprise UX and system integration meet.",

@@ -18,7 +18,11 @@ export function personJsonLd() {
     url: `${site.url}/`,
     image: `${site.url}/og.png`,
     email: `mailto:${socials.find((s) => s.id === "email")?.handle ?? ""}`,
-    address: { "@type": "PostalAddress", addressLocality: profile.locality, addressCountry: profile.countryCode },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: profile.locality,
+      addressCountry: profile.countryCode,
+    },
     sameAs: socials.filter((s) => s.id !== "email" && !s.evidence.review).map((s) => s.href),
     knowsAbout: [
       "Software engineering",

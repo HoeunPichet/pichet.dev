@@ -24,7 +24,17 @@ export const metadata: Metadata = {
   applicationName: site.shortTitle,
   authors: [{ name: profile.name, url: "https://github.com/HoeunPichet" }],
   creator: profile.name,
-  keywords: ["Hoeun Pichet", "Software Engineer", "Phnom Penh", "Cambodia", "Next.js", "TypeScript", "Java", "Spring Boot", "Full-stack"],
+  keywords: [
+    "Hoeun Pichet",
+    "Software Engineer",
+    "Phnom Penh",
+    "Cambodia",
+    "Next.js",
+    "TypeScript",
+    "Java",
+    "Spring Boot",
+    "Full-stack",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -33,9 +43,21 @@ export const metadata: Metadata = {
     siteName: site.shortTitle,
     title: site.title,
     description: site.description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "PICHET — Beyond the Code. Hoeun Pichet, Software Engineer." }],
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "PICHET — Beyond the Code. Hoeun Pichet, Software Engineer.",
+      },
+    ],
   },
-  twitter: { card: "summary_large_image", title: site.title, description: site.description, images: ["/og.png"] },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+    images: ["/og.png"],
+  },
   robots: { index: true, follow: true },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/apple-icon.png" },
   formatDetection: { email: false, telephone: false, address: false },
@@ -60,13 +82,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <head>
         {/* Constant inline script (no user input): sets theme/motion before first paint. */}
-        {/* eslint-disable-next-line react/no-danger */}
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="bg-bg text-fg">
         <a
           href="#main"
-          className="fixed top-3 left-3 z-[80] -translate-y-24 rounded-full bg-fg px-4 py-2 text-bg focus:translate-y-0"
+          className="bg-fg text-bg fixed top-3 left-3 z-[80] -translate-y-24 rounded-full px-4 py-2 focus:translate-y-0"
         >
           Skip to content
         </a>

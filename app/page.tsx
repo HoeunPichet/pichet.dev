@@ -12,13 +12,13 @@ import { Contact } from "@/components/sections/contact";
 import { CinematicStage } from "@/components/cinematic/cinematic-stage";
 import { OpeningSequence } from "@/components/cinematic/opening-sequence";
 import { ChapterRail } from "@/components/navigation/chapter-rail";
-import { jsonLdString, personJsonLd } from "@/lib/seo/structured-data";
+import { personJsonLd } from "@/lib/seo/structured-data";
+import { JsonLd } from "@/components/ui/json-ld";
 
 export default function Home() {
   return (
     <>
-      {/* eslint-disable-next-line react/no-danger */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(personJsonLd()) }} />
+      <JsonLd data={personJsonLd()} />
       <OpeningSequence />
       <CinematicStage />
       <ChapterRail />

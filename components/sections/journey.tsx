@@ -10,14 +10,15 @@ export function Journey() {
       <div className="section-pad grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <ActLabel id="journey" />
-          <h2 id="journey-title" className="mt-6 font-display text-step-5">
+          <h2 id="journey-title" className="font-display text-step-5 mt-6">
             The engineering
             <br />
             journey
           </h2>
         </div>
-        <p className="meta self-end normal-case tracking-normal lg:col-span-4 lg:col-start-9">
-          Thematic milestones. Each links to public work that shows the stage; dates are only implied by those repositories.
+        <p className="meta self-end tracking-normal normal-case lg:col-span-4 lg:col-start-9">
+          Thematic milestones. Each links to public work that shows the stage; dates are only
+          implied by those repositories.
         </p>
       </div>
 
@@ -39,28 +40,47 @@ export function Journey() {
         </svg>
         <ol className="section-pad relative space-y-24 lg:space-y-36">
           {journey.map((stage, i) => (
-            <li key={stage.id} data-stage className={cn("relative grid gap-6 pl-12 lg:grid-cols-12 lg:pl-0")}>
+            <li
+              key={stage.id}
+              data-stage
+              className={cn("relative grid gap-6 pl-12 lg:grid-cols-12 lg:pl-0")}
+            >
               <span
                 data-stage-num
                 aria-hidden
                 className={cn(
-                  "font-display text-step-5 leading-none text-faint lg:row-start-1",
-                  i % 2 ? "lg:col-span-4 lg:col-start-8" : "lg:col-span-4 lg:col-start-2 lg:text-right",
+                  "font-display text-step-5 text-faint leading-none lg:row-start-1",
+                  i % 2
+                    ? "lg:col-span-4 lg:col-start-8"
+                    : "lg:col-span-4 lg:col-start-2 lg:text-right",
                 )}
               >
                 {stage.marker}
               </span>
               <div
                 data-stage-body
-                className={cn("lg:row-start-1", i % 2 ? "lg:col-span-4 lg:col-start-2 lg:text-right" : "lg:col-span-4 lg:col-start-8")}
+                className={cn(
+                  "lg:row-start-1",
+                  i % 2
+                    ? "lg:col-span-4 lg:col-start-2 lg:text-right"
+                    : "lg:col-span-4 lg:col-start-8",
+                )}
               >
                 <h3 className="font-display text-step-2">{stage.title}</h3>
-                <p className="mt-3 text-muted">{stage.body}</p>
+                <p className="text-muted mt-3">{stage.body}</p>
                 {stage.artefacts ? (
-                  <ul className={cn("mt-4 flex flex-wrap gap-x-5 gap-y-2", i % 2 ? "lg:justify-end" : "")}>
+                  <ul
+                    className={cn(
+                      "mt-4 flex flex-wrap gap-x-5 gap-y-2",
+                      i % 2 ? "lg:justify-end" : "",
+                    )}
+                  >
                     {stage.artefacts.map((a) => (
                       <li key={a.href}>
-                        <ExternalLink href={a.href} className="meta link-underline inline-flex items-center gap-1 hover:text-fg">
+                        <ExternalLink
+                          href={a.href}
+                          className="meta link-underline hover:text-fg inline-flex items-center gap-1"
+                        >
                           {a.label}
                           <ArrowUpRight className="size-3" aria-hidden />
                         </ExternalLink>

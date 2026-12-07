@@ -36,7 +36,11 @@ export const skillDomains: SkillDomain[] = [
     skills: [
       s("Java", "applied", "Staff-Management, Cinema, Spring repos"),
       s("Spring Boot", "applied", "Springboot-Mini-Project1, Spring-Cloud-Gateway"),
-      s("Spring Security & JWT", "applied", "Springboot-Mini-Project1 (SecurityConfig, JWT filter)"),
+      s(
+        "Spring Security & JWT",
+        "applied",
+        "Springboot-Mini-Project1 (SecurityConfig, JWT filter)",
+      ),
       s("REST API design", "applied", "Springboot-Mini-Project1, Assory route handlers, " + BRIEF),
       s("Bean Validation & global error handling", "applied", "Springboot-Mini-Project1"),
       s("Next.js route handlers + service layer", "applied", "Assory"),
@@ -64,9 +68,21 @@ export const skillDomains: SkillDomain[] = [
     skills: [
       s("Spring Cloud", "learning", "Spring-Cloud-Gateway, Spring-Circuit-Breaker"),
       s("API Gateway", "learning", "Spring-Cloud-Gateway (route predicates, StripPrefix)"),
-      s("Service discovery (Eureka)", "learning", "Spring-Cloud-Gateway eureka-server, Spring-Circuit-Breaker client"),
-      s("Client-side load balancing", "learning", "Spring-Cloud-Gateway (lb:// with two instances)"),
-      s("Circuit breaker, retry, time limiter", "learning", "Spring-Circuit-Breaker (Resilience4j)"),
+      s(
+        "Service discovery (Eureka)",
+        "learning",
+        "Spring-Cloud-Gateway eureka-server, Spring-Circuit-Breaker client",
+      ),
+      s(
+        "Client-side load balancing",
+        "learning",
+        "Spring-Cloud-Gateway (lb:// with two instances)",
+      ),
+      s(
+        "Circuit breaker, retry, time limiter",
+        "learning",
+        "Spring-Circuit-Breaker (Resilience4j)",
+      ),
       s("Service integration", "applied", BRIEF),
       s("Message queues (RabbitMQ)", "learning", "Previous portfolio only; no public code", true),
       s("Kafka", "learning", "Previous portfolio icon only; no public code", true),
@@ -77,7 +93,11 @@ export const skillDomains: SkillDomain[] = [
     title: "Engineering & delivery",
     summary: "The habits that make a team faster than any single tool.",
     skills: [
-      s("Git & GitHub flow", "applied", "Feature branches and PRs in Springboot-Mini-Project1; " + BRIEF),
+      s(
+        "Git & GitHub flow",
+        "applied",
+        "Feature branches and PRs in Springboot-Mini-Project1; " + BRIEF,
+      ),
       s("Code review", "applied", BRIEF),
       s("Automated testing", "applied", BRIEF),
       s("API contracts", "applied", BRIEF),

@@ -6,7 +6,11 @@ import { ExternalLink } from "@/components/ui/external-link";
 
 export function Hero() {
   return (
-    <Chapter id="top" labelledBy="top-title" className="flex min-h-svh flex-col justify-between pt-[calc(var(--nav-h)+2rem)] pb-8">
+    <Chapter
+      id="top"
+      labelledBy="top-title"
+      className="flex min-h-svh flex-col justify-between pt-[calc(var(--nav-h)+2rem)] pb-8"
+    >
       <div className="section-pad flex items-start justify-between gap-6" data-hero-fade>
         <ActLabel id="top" />
         <p className="meta hidden text-right sm:block">
@@ -17,7 +21,10 @@ export function Hero() {
       </div>
 
       <div className="section-pad relative">
-        <h1 id="top-title" className="font-display text-step-6 leading-[0.86] font-medium tracking-[-0.055em] uppercase">
+        <h1
+          id="top-title"
+          className="font-display text-step-6 leading-[0.86] font-medium tracking-[-0.055em] uppercase"
+        >
           <span className="block" data-hero-line="1">
             <span className="mask-line">
               <span>Hoeun</span>
@@ -31,16 +38,21 @@ export function Hero() {
         </h1>
         <div className="mt-6 grid gap-6 sm:mt-10 lg:grid-cols-12" data-hero-fade>
           <p className="meta text-fg lg:col-span-3">
-            <span className="mr-3 inline-block size-1.5 translate-y-[-2px] rounded-full bg-accent" aria-hidden />
+            <span
+              className="bg-accent mr-3 inline-block size-1.5 translate-y-[-2px] rounded-full"
+              aria-hidden
+            />
             {profile.role}
           </p>
-          <p className="font-display text-step-2 leading-tight tracking-tight lg:col-span-7 lg:col-start-5">{profile.heroLine}</p>
+          <p className="font-display text-step-2 leading-tight tracking-tight lg:col-span-7 lg:col-start-5">
+            {profile.heroLine}
+          </p>
         </div>
       </div>
 
       <div className="section-pad grid items-end gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5" data-hero-fade>
-          <p className="max-w-[46ch] text-muted">{profile.intro}</p>
+          <p className="text-muted max-w-[46ch]">{profile.intro}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#work" className="btn btn-primary">
               Explore my work <ArrowDownRight className="size-4" aria-hidden />
@@ -59,8 +71,8 @@ export function Hero() {
           data-hero-fade
         >
           <span>Scroll to begin</span>
-          <span className="relative block h-12 w-px overflow-hidden bg-line" aria-hidden>
-            <span className="absolute inset-x-0 top-0 h-1/2 animate-[scroll-cue_2.4s_var(--ease-cinematic)_infinite] bg-fg" />
+          <span className="bg-line relative block h-12 w-px overflow-hidden" aria-hidden>
+            <span className="bg-fg absolute inset-x-0 top-0 h-1/2 animate-[scroll-cue_2.4s_var(--ease-cinematic)_infinite]" />
           </span>
         </a>
       </div>

@@ -11,14 +11,25 @@ export function Contact() {
   const mailto = mailtoHref(EMAIL) ?? undefined;
   const links = socials.filter((s) => s.id !== "email" && !s.evidence.review);
   return (
-    <Chapter id="contact" className="section-pad flex min-h-svh flex-col justify-between pt-40 pb-10">
+    <Chapter
+      id="contact"
+      className="section-pad flex min-h-svh flex-col justify-between pt-40 pb-10"
+    >
       <div>
         <ActLabel id="contact" />
-        <h2 id="contact-title" className="mt-8 font-display text-step-5 leading-[0.92]" data-contact-head>
+        <h2
+          id="contact-title"
+          className="font-display text-step-5 mt-8 leading-[0.92]"
+          data-contact-head
+        >
           <MaskLines lines={["The next great system", "starts with a", "conversation."]} />
         </h2>
         <div className="mt-14 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <a href={mailto} className="group font-display text-step-2 hover:text-accent sm:text-step-3" data-testid="email-link">
+          <a
+            href={mailto}
+            className="group font-display text-step-2 hover:text-accent sm:text-step-3"
+            data-testid="email-link"
+          >
             <Mail className="mr-4 inline size-[0.7em] -translate-y-[0.06em]" aria-hidden />
             <span className="link-underline">
               {EMAIL.split("@")[0]}
@@ -40,13 +51,15 @@ export function Contact() {
         <p
           data-closing-mark
           aria-hidden
-          className="flex items-center justify-center gap-[0.3em] font-display text-[clamp(3rem,13vw,12rem)] leading-none font-medium tracking-[0.32em]"
+          className="font-display flex items-center justify-center gap-[0.3em] text-[clamp(3rem,13vw,12rem)] leading-none font-medium tracking-[0.32em]"
         >
           <Monogram className="size-[0.72em]" />
           PICHET
         </p>
-        <footer className="meta mt-12 flex flex-col gap-3 border-t border-line pt-6 normal-case tracking-normal sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} {profile.name}. {profile.location}.</span>
+        <footer className="meta border-line mt-12 flex flex-col gap-3 border-t pt-6 tracking-normal normal-case sm:flex-row sm:justify-between">
+          <span>
+            © {new Date().getFullYear()} {profile.name}. {profile.location}.
+          </span>
           <span>Static site · no trackers · built with Next.js, Three.js and GSAP</span>
           <a href="#top" className="link-underline self-start">
             Back to the beginning ↑

@@ -34,7 +34,12 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-12">
-      <div role="tablist" aria-label="Engineering domains" aria-orientation="vertical" className="flex flex-col lg:col-span-5">
+      <div
+        role="tablist"
+        aria-label="Engineering domains"
+        aria-orientation="vertical"
+        className="flex flex-col lg:col-span-5"
+      >
         {domains.map((d, i) => (
           <button
             key={d.id}
@@ -51,7 +56,7 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
             onClick={() => setSelected(i)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              "group flex items-baseline gap-5 border-t border-line py-4 text-left transition-colors duration-500 last:border-b",
+              "group border-line flex items-baseline gap-5 border-t py-4 text-left transition-colors duration-500 last:border-b",
               i === selected ? "text-fg" : "text-faint hover:text-muted",
             )}
           >
@@ -59,7 +64,10 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
             <span className="font-display text-step-2 leading-none">{d.title}</span>
             <span
               aria-hidden
-              className={cn("ml-auto h-px self-center bg-accent transition-all duration-700", i === selected ? "w-12" : "w-0")}
+              className={cn(
+                "bg-accent ml-auto h-px self-center transition-all duration-700",
+                i === selected ? "w-12" : "w-0",
+              )}
             />
           </button>
         ))}
@@ -82,11 +90,11 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
             <div className="mt-10 grid gap-10 sm:grid-cols-2">
               <div>
                 <h3 className="meta mb-4 flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-accent" aria-hidden /> Applied
+                  <span className="bg-accent size-2 rounded-full" aria-hidden /> Applied
                 </h3>
                 <ul className="space-y-2">
                   {applied.map((s) => (
-                    <li key={s.name} className="border-b border-line pb-2">
+                    <li key={s.name} className="border-line border-b pb-2">
                       {s.name}
                     </li>
                   ))}
@@ -95,11 +103,12 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
               {learning.length > 0 ? (
                 <div>
                   <h3 className="meta mb-4 flex items-center gap-2">
-                    <span className="size-2 rounded-full border border-muted" aria-hidden /> Learning
+                    <span className="border-muted size-2 rounded-full border" aria-hidden />{" "}
+                    Learning
                   </h3>
-                  <ul className="space-y-2 text-muted">
+                  <ul className="text-muted space-y-2">
                     {learning.map((s) => (
-                      <li key={s.name} className="border-b border-line pb-2">
+                      <li key={s.name} className="border-line border-b pb-2">
                         {s.name}
                       </li>
                     ))}

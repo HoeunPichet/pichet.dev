@@ -2,7 +2,14 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { SceneState } from "@/lib/animation/scene-state";
 import { clamp, damp, lerp } from "@/lib/animation/easing";
-import { chapterFormations, clusterCenter, getFormation, transitionWeight, WORKFLOW_NODES, workflowNode } from "./formations";
+import {
+  chapterFormations,
+  clusterCenter,
+  getFormation,
+  transitionWeight,
+  WORKFLOW_NODES,
+  workflowNode,
+} from "./formations";
 import { sampleCamera } from "./camera-path";
 
 export type RigTheme = "dark" | "light";
@@ -12,8 +19,22 @@ const AI_CHAPTER = 7;
 const LIT_EVERY = 11; // every 11th module carries light
 
 const palettes = {
-  dark: { base: "#1b1f26", lit: "#38bdf8", fog: "#060607", ambient: 0.22, metal: 0.65, rough: 0.32 },
-  light: { base: "#e3ded5", lit: "#0369a1", fog: "#f4f1ec", ambient: 0.85, metal: 0.15, rough: 0.55 },
+  dark: {
+    base: "#1b1f26",
+    lit: "#38bdf8",
+    fog: "#060607",
+    ambient: 0.22,
+    metal: 0.65,
+    rough: 0.32,
+  },
+  light: {
+    base: "#e3ded5",
+    lit: "#0369a1",
+    fog: "#f4f1ec",
+    ambient: 0.85,
+    metal: 0.15,
+    rough: 0.55,
+  },
 } as const;
 
 /**
@@ -58,19 +79,42 @@ export class CoreRig {
     this.smooth.intro = animate && !CoreRig.introPlayed ? 0 : 1;
     const c = palettes[theme];
     this.litCount = Math.ceil(count / LIT_EVERY);
-    this.baseMaterial = new THREE.MeshStandardMaterial({ color: c.base, metalness: c.metal, roughness: c.rough });
+    this.baseMaterial = new THREE.MeshStandardMaterial({
+      color: c.base,
+      metalness: c.metal,
+      roughness: c.rough,
+    });
     this.litMaterial = new THREE.MeshBasicMaterial({ color: c.lit, toneMapped: false });
     this.base = new THREE.InstancedMesh(this.geometry, this.baseMaterial, count);
     this.lit = new THREE.InstancedMesh(this.geometry, this.litMaterial, this.litCount);
     this.base.frustumCulled = false;
     this.lit.frustumCulled = false;
     this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 3), this.litMaterial);
-    const pts = Array.from({ length: WORKFLOW_NODES }, (_, i) => new THREE.Vector3(...workflowNode(i)));
-    this.flowMaterial = new THREE.LineBasicMaterial({ color: c.lit, transparent: true, opacity: 0, toneMapped: false });
-    this.flowLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(120)), this.flowMaterial);
+    const pts = Array.from(
+      { length: WORKFLOW_NODES },
+      (_, i) => new THREE.Vector3(...workflowNode(i)),
+    );
+    this.flowMaterial = new THREE.LineBasicMaterial({
+      color: c.lit,
+      transparent: true,
+      opacity: 0,
+      toneMapped: false,
+    });
+    this.flowLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(120)),
+      this.flowMaterial,
+    );
     this.rimLight = new THREE.PointLight(c.lit, 0, 30, 1.6);
     this.fog = new THREE.Fog(c.fog, 9, 46);
-    this.group.add(new THREE.AmbientLight("#ffffff", c.ambient), this.keyLight, this.rimLight, this.base, this.lit, this.core, this.flowLine);
+    this.group.add(
+      new THREE.AmbientLight("#ffffff", c.ambient),
+      this.keyLight,
+      this.rimLight,
+      this.base,
+      this.lit,
+      this.core,
+      this.flowLine,
+    );
 
     this.formations = chapterFormations.map((f) => getFormation(f, count));
     this.delay = new Float32Array(count);
@@ -91,7 +135,13 @@ export class CoreRig {
     if (scene.fog === this.fog) scene.fog = null;
   }
 
-  update(state: SceneState, camera: THREE.PerspectiveCamera, aspect: number, elapsed: number, delta: number) {
+  update(
+    state: SceneState,
+    camera: THREE.PerspectiveCamera,
+    aspect: number,
+    elapsed: number,
+    delta: number,
+  ) {
     const dt = Math.min(delta, 1 / 20);
     const s = this.smooth;
     const animate = this.animate;
@@ -191,7 +241,11 @@ export class CoreRig {
 
     const [cx, cy, cz] = cam.position;
     const [tx, ty, tz] = cam.target;
-    camera.position.set(tx + (cx - tx) * pull + s.fx + s.px * 0.35, ty + (cy - ty) * pull + s.fy - s.py * 0.22, tz + (cz - tz) * pull + s.fz);
+    camera.position.set(
+      tx + (cx - tx) * pull + s.fx + s.px * 0.35,
+      ty + (cy - ty) * pull + s.fy - s.py * 0.22,
+      tz + (cz - tz) * pull + s.fz,
+    );
     this.target.set(tx + s.fx * 1.4, ty + s.fy * 1.4, tz + s.fz * 1.4);
     camera.lookAt(this.target);
     if (Math.abs(camera.fov - cam.fov) > 0.01) {
@@ -202,8 +256,13 @@ export class CoreRig {
     // Directional light transitions between chapter moods.
     const a = cam.keyFrom.light;
     const b = cam.keyTo.light;
-    this.keyLight.position.set(lerp(a.position[0], b.position[0], cam.t), lerp(a.position[1], b.position[1], cam.t), lerp(a.position[2], b.position[2], cam.t));
-    this.keyLight.intensity = lerp(a.intensity, b.intensity, cam.t) * (this.theme === "light" ? 0.9 : 1);
+    this.keyLight.position.set(
+      lerp(a.position[0], b.position[0], cam.t),
+      lerp(a.position[1], b.position[1], cam.t),
+      lerp(a.position[2], b.position[2], cam.t),
+    );
+    this.keyLight.intensity =
+      lerp(a.intensity, b.intensity, cam.t) * (this.theme === "light" ? 0.9 : 1);
     this.keyLight.color.copy(this.colorA.set(a.color)).lerp(this.colorB.set(b.color), cam.t);
     this.rimLight.intensity = lerp(cam.keyFrom.rim, cam.keyTo.rim, cam.t) * 18;
     this.rimLight.position.set(camera.position.x - 4, camera.position.y + 2, camera.position.z - 8);

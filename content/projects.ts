@@ -79,7 +79,10 @@ export const projects: Project[] = [
     ],
     repository: gh("Assory"),
     poster: { hue: 195, motif: "grid" },
-    evidence: { source: "Assory repository: README, docs/MAINTENANCE.md, services/order.service.ts, .cursor/rules (Aug 2026)" },
+    evidence: {
+      source:
+        "Assory repository: README, docs/MAINTENANCE.md, services/order.service.ts, .cursor/rules (Aug 2026)",
+    },
   },
   {
     slug: "article-management-api",
@@ -138,7 +141,10 @@ export const projects: Project[] = [
     ],
     repository: gh("Springboot-Mini-Project1"),
     poster: { hue: 150, motif: "layers" },
-    evidence: { source: "Springboot-Mini-Project1: README, git history (author 'pichet' on Bookmark* files, Aug 2025), build.gradle" },
+    evidence: {
+      source:
+        "Springboot-Mini-Project1: README, git history (author 'pichet' on Bookmark* files, Aug 2025), build.gradle",
+    },
   },
   {
     slug: "spring-cloud-resilience",
@@ -191,7 +197,10 @@ export const projects: Project[] = [
     ],
     repository: gh("Spring-Circuit-Breaker"),
     poster: { hue: 260, motif: "orbit" },
-    evidence: { source: "Spring-Cloud-Gateway and Spring-Circuit-Breaker repos: application.yml, build.gradle, ProductServiceImp.java, test.sh (Sep 2025)" },
+    evidence: {
+      source:
+        "Spring-Cloud-Gateway and Spring-Circuit-Breaker repos: application.yml, build.gradle, ProductServiceImp.java, test.sh (Sep 2025)",
+    },
   },
   {
     slug: "quiz-clash",
@@ -205,7 +214,14 @@ export const projects: Project[] = [
       "Teachers want to run a quick quiz in class; students should join with a short code and start together.",
     summary:
       "A Next.js client for a quiz platform built as a one-day challenge. Teachers create timed or real-time quizzes by subject; students join a class with a code, wait in a lobby with a countdown, take the quiz and review their history.",
-    stack: ["Next.js 15", "React 19", "Auth.js (credentials)", "Server Actions", "Tailwind CSS 4", "Radix UI"],
+    stack: [
+      "Next.js 15",
+      "React 19",
+      "Auth.js (credentials)",
+      "Server Actions",
+      "Tailwind CSS 4",
+      "Radix UI",
+    ],
     features: [
       "Register and log in against the backend with Auth.js credentials and JWT",
       "Create quizzes with subject, time limit, start time and real-time mode",
@@ -225,16 +241,40 @@ export const projects: Project[] = [
     ],
     repository: gh("quiz-class-ui"),
     poster: { hue: 25, motif: "branches" },
-    evidence: { source: "quiz-class-ui repo: auth.js, services/*, app/* routes; package name 'one-day-challenge' (Apr 2025)", review: false },
+    evidence: {
+      source:
+        "quiz-class-ui repo: auth.js, services/*, app/* routes; package name 'one-day-challenge' (Apr 2025)",
+      review: false,
+    },
   },
 ];
 
 /** Smaller public experiments, listed without case studies. */
 export const labProjects: (ExternalLink & { note: string; year: string })[] = [
-  { label: "ThreeJS", href: gh("ThreeJS"), note: "GLB model viewer with Three.js, plus web push via OneSignal and validated forms.", year: "2025" },
-  { label: "TODO-LIST-AI", href: gh("TODO-LIST-AI"), note: "Task board with drag-and-drop ordering, history log and local persistence (Zustand).", year: "2025" },
-  { label: "my-shop", href: gh("my-shop"), note: "Next.js storefront with Prisma product API and a ticket feed from a Spring backend.", year: "2025" },
-  { label: "Staff-Management", href: gh("Staff-Management"), note: "Console payroll in Java: abstract classes, interfaces, polymorphism.", year: "2025" },
+  {
+    label: "ThreeJS",
+    href: gh("ThreeJS"),
+    note: "GLB model viewer with Three.js, plus web push via OneSignal and validated forms.",
+    year: "2025",
+  },
+  {
+    label: "TODO-LIST-AI",
+    href: gh("TODO-LIST-AI"),
+    note: "Task board with drag-and-drop ordering, history log and local persistence (Zustand).",
+    year: "2025",
+  },
+  {
+    label: "my-shop",
+    href: gh("my-shop"),
+    note: "Next.js storefront with Prisma product API and a ticket feed from a Spring backend.",
+    year: "2025",
+  },
+  {
+    label: "Staff-Management",
+    href: gh("Staff-Management"),
+    note: "Console payroll in Java: abstract classes, interfaces, polymorphism.",
+    year: "2025",
+  },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

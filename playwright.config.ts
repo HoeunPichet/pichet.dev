@@ -16,7 +16,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",
-    launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
+    launchOptions: {
+      args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    },
   },
   webServer: {
     command: `node scripts/serve-static.mjs out ${PORT}`,
@@ -24,13 +26,30 @@ export default defineConfig({
     reuseExistingServer: true,
   },
   projects: [
-    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    {
+      name: "desktop-chromium",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
     // Firefox and WebKit need their browsers installed (`pnpm exec playwright install firefox webkit`).
     ...(process.env.PW_ALL_BROWSERS
       ? [
-          { name: "desktop-firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 }, launchOptions: {} } },
-          { name: "desktop-webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 }, launchOptions: {} } },
+          {
+            name: "desktop-firefox",
+            use: {
+              ...devices["Desktop Firefox"],
+              viewport: { width: 1440, height: 900 },
+              launchOptions: {},
+            },
+          },
+          {
+            name: "desktop-webkit",
+            use: {
+              ...devices["Desktop Safari"],
+              viewport: { width: 1440, height: 900 },
+              launchOptions: {},
+            },
+          },
         ]
       : []),
   ],

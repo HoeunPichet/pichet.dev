@@ -46,7 +46,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="flex h-[var(--nav-h)] px-[var(--gutter)] items-center justify-between gap-6 bg-gradient-to-b from-[var(--scrim)] to-transparent">
+      <div className="flex h-[var(--nav-h)] items-center justify-between gap-6 bg-gradient-to-b from-[var(--scrim)] to-transparent px-[var(--gutter)]">
         <Link href="/#top" className="text-fg" aria-label="Pichet — back to the beginning">
           <Wordmark />
         </Link>
@@ -69,7 +69,7 @@ export function SiteHeader() {
           <button
             ref={buttonRef}
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line md:hidden"
+            className="border-line inline-flex size-10 items-center justify-center rounded-full border md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -85,16 +85,16 @@ export function SiteHeader() {
         id="mobile-menu"
         ref={panelRef}
         hidden={!open}
-        className="section-pad fixed inset-x-0 top-[var(--nav-h)] bottom-0 bg-bg md:hidden"
+        className="section-pad bg-bg fixed inset-x-0 top-[var(--nav-h)] bottom-0 md:hidden"
       >
         <nav aria-label="Mobile">
-          <ol className="flex flex-col border-t border-line pt-6">
+          <ol className="border-line flex flex-col border-t pt-6">
             {navItems.map((item, i) => (
-              <li key={item.id} className="border-b border-line">
+              <li key={item.id} className="border-line border-b">
                 <Link
                   href={`/#${item.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline justify-between py-5 font-display text-step-3"
+                  className="font-display text-step-3 flex items-baseline justify-between py-5"
                 >
                   {item.label}
                   <span className="meta">0{i + 1}</span>

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { chapterFormations, getFormation, prng, transitionWeight } from "@/lib/rendering/formations";
+import {
+  chapterFormations,
+  getFormation,
+  prng,
+  transitionWeight,
+} from "@/lib/rendering/formations";
 import { chapters } from "@/content/chapters";
 
 describe("formations", () => {

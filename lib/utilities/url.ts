@@ -1,4 +1,9 @@
-const ALLOWED_HOSTS = new Set(["github.com", "www.linkedin.com", "linkedin.com", "cambodia-portfolio.vercel.app"]);
+const ALLOWED_HOSTS = new Set([
+  "github.com",
+  "www.linkedin.com",
+  "linkedin.com",
+  "cambodia-portfolio.vercel.app",
+]);
 
 /**
  * Returns the URL only if it is https and on an allow-listed host.

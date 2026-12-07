@@ -5,12 +5,24 @@ const config = [
   ...nextVitals,
   ...nextTs,
   {
-    ignores: [".next/**", "out/**", "node_modules/**", "playwright-report/**", "test-results/**", "next-env.d.ts"],
+    ignores: [
+      ".next/**",
+      "out/**",
+      "node_modules/**",
+      "playwright-report/**",
+      "test-results/**",
+      "next-env.d.ts",
+    ],
   },
   {
     rules: {
-      "react/no-danger": "warn",
+      "react/no-danger": "error",
     },
+  },
+  {
+    // Reviewed exceptions: escaped JSON-LD and the constant pre-paint boot script.
+    files: ["components/ui/json-ld.tsx", "app/layout.tsx"],
+    rules: { "react/no-danger": "off" },
   },
 ];
 

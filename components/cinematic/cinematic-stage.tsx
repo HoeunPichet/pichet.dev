@@ -10,7 +10,9 @@ import { useMotionPreference } from "@/hooks/use-motion-preference";
 import { useTheme } from "@/hooks/use-theme";
 import { StaticBackdrop } from "./static-backdrop";
 
-const CinematicCanvas = dynamic(() => import("@/components/three/cinematic-canvas"), { ssr: false });
+const CinematicCanvas = dynamic(() => import("@/components/three/cinematic-canvas"), {
+  ssr: false,
+});
 
 /**
  * Fixed stage behind the home page. The static backdrop is always rendered
@@ -45,7 +47,10 @@ export function CinematicStage() {
       };
     }
     // Otherwise defer until the browser is idle so it never blocks first paint.
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
     if (w.requestIdleCallback) {
       const id = w.requestIdleCallback(start, { timeout: 1500 });
       return () => {
@@ -77,11 +82,22 @@ export function CinematicStage() {
   }, []);
 
   return (
-    <div ref={stageRef} aria-hidden className="pointer-events-none fixed inset-0 z-0 motion-reduced:absolute motion-reduced:inset-x-0 motion-reduced:top-0 motion-reduced:bottom-auto motion-reduced:h-svh" data-testid="stage" data-webgl={showCanvas ? "on" : "off"}>
+    <div
+      ref={stageRef}
+      aria-hidden
+      className="motion-reduced:absolute motion-reduced:inset-x-0 motion-reduced:top-0 motion-reduced:bottom-auto motion-reduced:h-svh pointer-events-none fixed inset-0 z-0"
+      data-testid="stage"
+      data-webgl={showCanvas ? "on" : "off"}
+    >
       {showCanvas ? null : <StaticBackdrop />}
       {showCanvas && caps ? (
         <div className="absolute inset-0 animate-[stage-in_1.6s_var(--ease-out-expo)_both]">
-          <CinematicCanvas tier={caps.tier} theme={theme} animate={motion === "full"} onContextLost={() => setLost(true)} />
+          <CinematicCanvas
+            tier={caps.tier}
+            theme={theme}
+            animate={motion === "full"}
+            onContextLost={() => setLost(true)}
+          />
         </div>
       ) : null}
       <div className="vignette" />

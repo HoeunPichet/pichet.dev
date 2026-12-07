@@ -71,7 +71,7 @@ export function workflowNode(index: number): [number, number, number] {
 function build(name: FormationName, n: number): Formation {
   const positions = new Float32Array(n * 3);
   const scales = new Float32Array(n);
-  const rand = prng(0x9e3779b1 ^ name.length * 7919 ^ name.charCodeAt(0) * 131);
+  const rand = prng(0x9e3779b1 ^ (name.length * 7919) ^ (name.charCodeAt(0) * 131));
   const set = (i: number, x: number, y: number, z: number, s: number) => {
     positions[i * 3] = x;
     positions[i * 3 + 1] = y;
@@ -128,7 +128,13 @@ function build(name: FormationName, n: number): Formation {
         const u = r * Math.PI * 2;
         const v = Math.acos(2 * r2 - 1);
         const rad = 0.35 + Math.cbrt(r3) * 1.05;
-        set(i, cx + Math.sin(v) * Math.cos(u) * rad, cy + Math.cos(v) * rad, cz + Math.sin(v) * Math.sin(u) * rad, 0.12 + r * 0.12);
+        set(
+          i,
+          cx + Math.sin(v) * Math.cos(u) * rad,
+          cy + Math.cos(v) * rad,
+          cz + Math.sin(v) * Math.sin(u) * rad,
+          0.12 + r * 0.12,
+        );
         break;
       }
       case "panels": {
@@ -142,7 +148,13 @@ function build(name: FormationName, n: number): Formation {
         const rows = Math.ceil(per / cols);
         const w = 4.6;
         const h = w / 1.6;
-        set(i, p * 6.2 - 1.2 + (col / (cols - 1) - 0.5) * w, (row / Math.max(1, rows - 1) - 0.5) * h, -1 - p * 0.4, (w / cols) * 0.46);
+        set(
+          i,
+          p * 6.2 - 1.2 + (col / (cols - 1) - 0.5) * w,
+          (row / Math.max(1, rows - 1) - 0.5) * h,
+          -1 - p * 0.4,
+          (w / cols) * 0.46,
+        );
         break;
       }
       case "layers": {
@@ -171,13 +183,25 @@ function build(name: FormationName, n: number): Formation {
         if (inNode) {
           const g = 3;
           const j = Math.floor(i / WORKFLOW_NODES) % (g * g * g);
-          set(i, cx + ((j % g) - 1) * 0.24, cy + ((Math.floor(j / g) % g) - 1) * 0.24, cz + (Math.floor(j / (g * g)) - 1) * 0.24, 0.1);
+          set(
+            i,
+            cx + ((j % g) - 1) * 0.24,
+            cy + ((Math.floor(j / g) % g) - 1) * 0.24,
+            cz + (Math.floor(j / (g * g)) - 1) * 0.24,
+            0.1,
+          );
         } else {
           // Remaining modules travel the links between stages.
           const a = workflowNode(node);
           const b = workflowNode(Math.min(WORKFLOW_NODES - 1, node + 1));
           const t = r;
-          set(i, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, 0.035);
+          set(
+            i,
+            a[0] + (b[0] - a[0]) * t,
+            a[1] + (b[1] - a[1]) * t,
+            a[2] + (b[2] - a[2]) * t,
+            0.035,
+          );
         }
         break;
       }

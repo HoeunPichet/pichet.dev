@@ -37,7 +37,14 @@ export function OpeningSequence() {
   return (
     <div className="opening" aria-hidden="true" data-testid="opening">
       <div className="opening__light" />
-      <svg viewBox="0 0 48 48" className="opening__mark" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square">
+      <svg
+        viewBox="0 0 48 48"
+        className="opening__mark"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="square"
+      >
         <path pathLength={1} d="M10 9v30" />
         <path pathLength={1} d="M10 25h16" />
         <path pathLength={1} d="M26 9v30" />

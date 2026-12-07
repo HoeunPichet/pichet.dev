@@ -6,7 +6,8 @@ import { getProject, projects } from "@/content/projects";
 import { ExternalLink } from "@/components/ui/external-link";
 import { MaskLines } from "@/components/layout/chapter";
 import { ProjectPoster } from "@/components/ui/project-poster";
-import { jsonLdString, projectJsonLd } from "@/lib/seo/structured-data";
+import { projectJsonLd } from "@/lib/seo/structured-data";
+import { JsonLd } from "@/components/ui/json-ld";
 
 type Params = { slug: string };
 
@@ -24,11 +25,20 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${p.name} — case study`,
     description: `${p.tagline} ${p.summary}`.slice(0, 300),
     alternates: { canonical: `/projects/${p.slug}/` },
-    openGraph: { title: `${p.name} — case study`, description: p.tagline, url: `/projects/${p.slug}/`, type: "article" },
+    openGraph: {
+      title: `${p.name} — case study`,
+      description: p.tagline,
+      url: `/projects/${p.slug}/`,
+      type: "article",
+    },
   };
 }
 
-const kindLabel = { personal: "Personal project", collaborative: "Team project", learning: "Learning build" } as const;
+const kindLabel = {
+  personal: "Personal project",
+  collaborative: "Team project",
+  learning: "Learning build",
+} as const;
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
@@ -40,14 +50,16 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
   return (
     <main id="main" data-choreo="case-study" className="relative z-10 pt-[calc(var(--nav-h)+3rem)]">
-      {/* eslint-disable-next-line react/no-danger */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(projectJsonLd(project)) }} />
+      <JsonLd data={projectJsonLd(project)} />
       <article>
         <header className="section-pad">
           <nav aria-label="Breadcrumb" className="meta">
             <ol className="flex flex-wrap gap-2">
               <li>
-                <Link href="/#work" className="link-underline inline-flex items-center gap-2 hover:text-fg">
+                <Link
+                  href="/#work"
+                  className="link-underline hover:text-fg inline-flex items-center gap-2"
+                >
                   <ArrowLeft className="size-3.5" aria-hidden /> Selected work
                 </Link>
               </li>
@@ -57,7 +69,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               </li>
             </ol>
           </nav>
-          <h1 className="mt-10 font-display text-step-6 leading-[0.86] tracking-[-0.05em]">
+          <h1 className="font-display text-step-6 mt-10 leading-[0.86] tracking-[-0.05em]">
             <MaskLines lines={[project.name]} />
           </h1>
           <div className="mt-10 grid gap-8 lg:grid-cols-12">
@@ -76,12 +88,12 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </header>
 
         <div className="section-pad mt-16 overflow-hidden">
-          <div className="overflow-hidden border border-line">
+          <div className="border-line overflow-hidden border">
             <ProjectPoster project={project} className="aspect-[16/9] w-full" />
           </div>
-          <p className="meta mt-3 normal-case tracking-normal text-faint">
-            Abstract poster generated for this portfolio. Screenshots are not shown because the app needs its own database
-            to run.
+          <p className="meta text-faint mt-3 tracking-normal normal-case">
+            Abstract poster generated for this portfolio. Screenshots are not shown because the app
+            needs its own database to run.
           </p>
         </div>
 
@@ -91,7 +103,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               <h2 className="meta mb-3">Stack</h2>
               <ul className="space-y-1.5 text-sm">
                 {project.stack.map((s) => (
-                  <li key={s} className="border-t border-line pt-1.5">
+                  <li key={s} className="border-line border-t pt-1.5">
                     {s}
                   </li>
                 ))}
@@ -104,25 +116,33 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
           <div className="space-y-20 lg:col-span-8 lg:col-start-5">
             <section data-cs-block aria-labelledby="cs-problem">
-              <h2 id="cs-problem" className="meta mb-4">The problem</h2>
+              <h2 id="cs-problem" className="meta mb-4">
+                The problem
+              </h2>
               <p className="font-display text-step-2 leading-tight">{project.problem}</p>
             </section>
             <section data-cs-block aria-labelledby="cs-summary">
-              <h2 id="cs-summary" className="meta mb-4">What it is</h2>
-              <p className="text-step-1 leading-relaxed text-muted">{project.summary}</p>
+              <h2 id="cs-summary" className="meta mb-4">
+                What it is
+              </h2>
+              <p className="text-step-1 text-muted leading-relaxed">{project.summary}</p>
             </section>
             <section data-cs-block aria-labelledby="cs-features">
-              <h2 id="cs-features" className="meta mb-6">Main functionality</h2>
+              <h2 id="cs-features" className="meta mb-6">
+                Main functionality
+              </h2>
               <ul className="grid gap-x-10 sm:grid-cols-2">
                 {project.features.map((f) => (
-                  <li key={f} className="border-t border-line py-3">
+                  <li key={f} className="border-line border-t py-3">
                     {f}
                   </li>
                 ))}
               </ul>
             </section>
             <section aria-labelledby="cs-decisions">
-              <h2 id="cs-decisions" className="meta mb-8">Engineering decisions</h2>
+              <h2 id="cs-decisions" className="meta mb-8">
+                Engineering decisions
+              </h2>
               <ol className="space-y-14">
                 {project.decisions.map((d, i) => (
                   <li key={d.title} data-cs-block className="grid gap-4 sm:grid-cols-[4rem_1fr]">
@@ -130,7 +150,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                     <div>
                       <h3 className="font-display text-step-2 leading-tight">{d.title}</h3>
                       {d.body.map((b) => (
-                        <p key={b} className="mt-3 text-muted">
+                        <p key={b} className="text-muted mt-3">
                           {b}
                         </p>
                       ))}
@@ -140,10 +160,12 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               </ol>
             </section>
             <section data-cs-block aria-labelledby="cs-lessons">
-              <h2 id="cs-lessons" className="meta mb-6">Lessons</h2>
+              <h2 id="cs-lessons" className="meta mb-6">
+                Lessons
+              </h2>
               <ul className="space-y-5">
                 {project.lessons.map((l) => (
-                  <li key={l} className="border-l-2 border-accent pl-5 text-step-1 leading-snug">
+                  <li key={l} className="border-accent text-step-1 border-l-2 pl-5 leading-snug">
                     {l}
                   </li>
                 ))}
@@ -153,21 +175,31 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </div>
       </article>
 
-      <nav aria-label="More projects" className="section-pad mt-36 grid border-t border-line sm:grid-cols-2">
+      <nav
+        aria-label="More projects"
+        className="section-pad border-line mt-36 grid border-t sm:grid-cols-2"
+      >
         <Link href={`/projects/${prev.slug}/`} className="group py-10 sm:pr-8">
           <span className="meta inline-flex items-center gap-2">
             <ArrowLeft className="size-3.5" aria-hidden /> Previous
           </span>
-          <span className="mt-3 block font-display text-step-3 group-hover:text-accent">{prev.name}</span>
+          <span className="font-display text-step-3 group-hover:text-accent mt-3 block">
+            {prev.name}
+          </span>
         </Link>
-        <Link href={`/projects/${next.slug}/`} className="group border-line py-10 text-right sm:border-l sm:pl-8">
+        <Link
+          href={`/projects/${next.slug}/`}
+          className="group border-line py-10 text-right sm:border-l sm:pl-8"
+        >
           <span className="meta inline-flex items-center gap-2">
             Next <ArrowRight className="size-3.5" aria-hidden />
           </span>
-          <span className="mt-3 block font-display text-step-3 group-hover:text-accent">{next.name}</span>
+          <span className="font-display text-step-3 group-hover:text-accent mt-3 block">
+            {next.name}
+          </span>
         </Link>
       </nav>
-      <footer className="section-pad meta flex justify-between border-t border-line py-8 normal-case tracking-normal">
+      <footer className="section-pad meta border-line flex justify-between border-t py-8 tracking-normal normal-case">
         <span>© {new Date().getFullYear()} Hoeun Pichet</span>
         <Link href="/#contact" className="link-underline">
           Get in touch

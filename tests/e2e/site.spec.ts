@@ -2,7 +2,19 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { setPrefs, trackErrors } from "./helpers";
 
-const chapterIds = ["top", "about", "journey", "skills", "work", "experience", "mindset", "ai", "activity", "next", "contact"];
+const chapterIds = [
+  "top",
+  "about",
+  "journey",
+  "skills",
+  "work",
+  "experience",
+  "mindset",
+  "ai",
+  "activity",
+  "next",
+  "contact",
+];
 
 test.describe("home", () => {
   test("renders every chapter with real content and no console errors", async ({ page }) => {
@@ -21,7 +33,9 @@ test.describe("home", () => {
   test("has no placeholder links", async ({ page }) => {
     await setPrefs(page, {});
     await page.goto("/");
-    const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+    const hrefs = await page
+      .locator("a[href]")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     for (const h of hrefs) {
       expect(h).not.toBe("#");
       expect(h).not.toMatch(/localhost|example\.com|javascript:/);
@@ -39,10 +53,19 @@ test.describe("home", () => {
       await page.getByTestId("menu-button").click();
       await page.locator("#mobile-menu").getByRole("link", { name: /Work/ }).click();
     } else {
-      await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work" }).click();
+      await page
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("link", { name: "Work" })
+        .click();
     }
     await expect(page).toHaveURL(/#work$/);
-    await expect.poll(async () => page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 8000 }).toBeLessThan(140);
+    await expect
+      .poll(
+        async () =>
+          page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top)),
+        { timeout: 8000 },
+      )
+      .toBeLessThan(140);
     await page.goBack();
     await expect(page).not.toHaveURL(/#work$/);
   });
@@ -71,11 +94,18 @@ test.describe("home", () => {
     await page.getByTestId("motion-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
     await page.locator("#work").scrollIntoViewIfNeeded();
-    for (const name of ["Assory POS", "Article Management API", "Spring Cloud Resilience Lab", "Quiz Clash"]) {
-      await expect(page.getByRole("heading", { name, level: 3 })).toBeInViewport({ ratio: 0.01 }).catch(async () => {
-        await page.getByRole("heading", { name, level: 3 }).scrollIntoViewIfNeeded();
-        await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
-      });
+    for (const name of [
+      "Assory POS",
+      "Article Management API",
+      "Spring Cloud Resilience Lab",
+      "Quiz Clash",
+    ]) {
+      await expect(page.getByRole("heading", { name, level: 3 }))
+        .toBeInViewport({ ratio: 0.01 })
+        .catch(async () => {
+          await page.getByRole("heading", { name, level: 3 }).scrollIntoViewIfNeeded();
+          await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
+        });
     }
   });
 
@@ -89,7 +119,11 @@ test.describe("home", () => {
     await page.waitForTimeout(800);
     for (let i = 0; i < 24; i++) await page.mouse.wheel(0, -1200);
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 8000 }).toBe(0);
-    await expect.poll(async () => Number(await line.evaluate((el) => getComputedStyle(el).opacity)), { timeout: 5000 }).toBeGreaterThan(0.95);
+    await expect
+      .poll(async () => Number(await line.evaluate((el) => getComputedStyle(el).opacity)), {
+        timeout: 5000,
+      })
+      .toBeGreaterThan(0.95);
   });
 
   test("skills tabs are keyboard operable", async ({ page }) => {
@@ -98,7 +132,10 @@ test.describe("home", () => {
     const first = page.getByRole("tab", { name: /Frontend/ });
     await first.focus();
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("tab", { name: /Backend/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: /Backend/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(page.getByRole("tabpanel")).toContainText("Spring Boot");
   });
 
@@ -124,7 +161,9 @@ test.describe("home", () => {
   test("mobile layout has no horizontal overflow", async ({ page }) => {
     await setPrefs(page, {});
     await page.goto("/");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
@@ -132,22 +171,41 @@ test.describe("home", () => {
     for (const theme of ["dark", "light"] as const) {
       await setPrefs(page, { motion: "reduced", theme });
       await page.goto("/");
-      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)]), null, 1)).toEqual([]);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      const serious = results.violations.filter(
+        (v) => v.impact === "serious" || v.impact === "critical",
+      );
+      expect(
+        serious,
+        JSON.stringify(
+          serious.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)]),
+          null,
+          1,
+        ),
+      ).toEqual([]);
     }
   });
 });
 
 test.describe("case studies and errors", () => {
-  for (const slug of ["assory-pos", "article-management-api", "spring-cloud-resilience", "quiz-clash"]) {
+  for (const slug of [
+    "assory-pos",
+    "article-management-api",
+    "spring-cloud-resilience",
+    "quiz-clash",
+  ]) {
     test(`project page ${slug} renders`, async ({ page }) => {
       const errors = trackErrors(page);
       await setPrefs(page, {});
       await page.goto(`/projects/${slug}/`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Engineering decisions" })).toBeVisible();
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/projects/${slug}/$`));
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        new RegExp(`/projects/${slug}/$`),
+      );
       expect(errors).toEqual([]);
     });
   }
@@ -155,8 +213,12 @@ test.describe("case studies and errors", () => {
   test("case study a11y", async ({ page }) => {
     await setPrefs(page, { motion: "reduced" });
     await page.goto("/projects/assory-pos/");
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+    ).toEqual([]);
   });
 
   test("unknown routes show the custom 404", async ({ page }) => {

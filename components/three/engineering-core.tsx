@@ -22,7 +22,13 @@ export function EngineeringCore({ count, theme, animate }: Props) {
   }, [rig, scene]);
 
   useFrame((state, delta) => {
-    rig.update(sceneState, state.camera as THREE.PerspectiveCamera, state.size.width / Math.max(1, state.size.height), state.clock.elapsedTime, delta);
+    rig.update(
+      sceneState,
+      state.camera as THREE.PerspectiveCamera,
+      state.size.width / Math.max(1, state.size.height),
+      state.clock.elapsedTime,
+      delta,
+    );
   });
 
   return <primitive object={rig.group} />;

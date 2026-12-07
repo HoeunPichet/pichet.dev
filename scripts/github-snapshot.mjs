@@ -15,12 +15,18 @@ const OWNER = "HoeunPichet";
 const file = fileURLToPath(new URL("../content/github-snapshot.json", import.meta.url));
 const current = JSON.parse(await readFile(file, "utf8"));
 
-const headers = { Accept: "application/vnd.github+json", "User-Agent": "portfolio-snapshot-script" };
+const headers = {
+  Accept: "application/vnd.github+json",
+  "User-Agent": "portfolio-snapshot-script",
+};
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
 const repositories = [];
 for (const repo of current.repositories) {
-  const res = await fetch(`https://api.github.com/repos/${OWNER}/${encodeURIComponent(repo.name)}`, { headers });
+  const res = await fetch(
+    `https://api.github.com/repos/${OWNER}/${encodeURIComponent(repo.name)}`,
+    { headers },
+  );
   if (!res.ok) {
     console.warn(`Skipping refresh for ${repo.name}: HTTP ${res.status}. Keeping previous values.`);
     repositories.push(repo);

@@ -19,7 +19,11 @@ export function ThemeToggle() {
       title={`Switch to ${next} theme`}
       data-testid="theme-toggle"
     >
-      {theme === "dark" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
+      {theme === "dark" ? (
+        <Sun className="size-4" aria-hidden />
+      ) : (
+        <Moon className="size-4" aria-hidden />
+      )}
     </button>
   );
 }

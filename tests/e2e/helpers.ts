@@ -10,7 +10,10 @@ export function trackErrors(page: Page) {
   return errors;
 }
 
-export async function setPrefs(page: Page, prefs: { theme?: "dark" | "light"; motion?: "full" | "reduced"; skipIntro?: boolean }) {
+export async function setPrefs(
+  page: Page,
+  prefs: { theme?: "dark" | "light"; motion?: "full" | "reduced"; skipIntro?: boolean },
+) {
   await page.addInitScript((p) => {
     if (p.theme) localStorage.setItem("pichet:theme", p.theme);
     if (p.motion) localStorage.setItem("pichet:motion", p.motion);

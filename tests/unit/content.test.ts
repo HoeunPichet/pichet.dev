@@ -24,7 +24,11 @@ describe("content integrity", () => {
   });
 
   it("keeps every outbound link on the allow-list", () => {
-    const links = [...labProjects.map((l) => l.href), ...journey.flatMap((j) => j.artefacts?.map((a) => a.href) ?? []), ...socials.filter((s) => s.id !== "email").map((s) => s.href)];
+    const links = [
+      ...labProjects.map((l) => l.href),
+      ...journey.flatMap((j) => j.artefacts?.map((a) => a.href) ?? []),
+      ...socials.filter((s) => s.id !== "email").map((s) => s.href),
+    ];
     for (const l of links) expect(safeExternalUrl(l)).not.toBeNull();
   });
 

@@ -16,7 +16,11 @@ type Props = {
   onContextLost: () => void;
 };
 
-const dprFor: Record<QualityTier, [number, number]> = { high: [1, 1.75], medium: [1, 1.5], low: [0.75, 1.25] };
+const dprFor: Record<QualityTier, [number, number]> = {
+  high: [1, 1.75],
+  medium: [1, 1.5],
+  low: [0.75, 1.25],
+};
 
 /**
  * The single persistent WebGL canvas. It never runs its own render loop:
@@ -56,7 +60,12 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
       frameloop="never"
       dpr={[dprFor[tier][0], dpr]}
       camera={{ position: [0, 0.2, 9.5], fov: 35, near: 0.1, far: 120 }}
-      gl={{ antialias: tier !== "low", alpha: true, powerPreference: "high-performance", stencil: false }}
+      gl={{
+        antialias: tier !== "low",
+        alpha: true,
+        powerPreference: "high-performance",
+        stencil: false,
+      }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
         gl.domElement.addEventListener(
@@ -80,7 +89,13 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
       <EngineeringCore count={instanceCount[tier]} theme={theme} animate={animate} />
       {bloom ? (
         <EffectComposer multisampling={0} enableNormalPass={false}>
-          <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.62} luminanceSmoothing={0.2} radius={0.6} />
+          <Bloom
+            mipmapBlur
+            intensity={0.75}
+            luminanceThreshold={0.62}
+            luminanceSmoothing={0.2}
+            radius={0.6}
+          />
         </EffectComposer>
       ) : (
         <></>

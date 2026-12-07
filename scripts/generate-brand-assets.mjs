@@ -10,16 +10,20 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const font = (await readFile(`${root}app/fonts/SpaceGrotesk-Variable.woff2`)).toString("base64");
-const mono = (await readFile(`${root}node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2`)).toString("base64");
+const mono = (
+  await readFile(`${root}node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2`)
+).toString("base64");
 
-const mark = (stroke, size) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="square"><path d="M10 9v30"/><path d="M10 25h16"/><path d="M26 9v30"/><path d="M26 9h5.5a8 8 0 0 1 0 16H26"/><rect x="35" y="33" width="5" height="5" fill="#38BDF8" stroke="none"/></svg>`;
+const mark = (stroke, size) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="square"><path d="M10 9v30"/><path d="M10 25h16"/><path d="M26 9v30"/><path d="M26 9h5.5a8 8 0 0 1 0 16H26"/><rect x="35" y="33" width="5" height="5" fill="#38BDF8" stroke="none"/></svg>`;
 
 const css = `@font-face{font-family:SG;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:300 700}
 @font-face{font-family:GM;src:url(data:font/woff2;base64,${mono}) format("woff2");font-weight:100 900}
 *{margin:0;box-sizing:border-box}body{background:#060607;color:#F2F1EE;font-family:SG}`;
 
 const cubes = Array.from({ length: 64 }, (_, i) => {
-  const x = i % 8, y = Math.floor(i / 8);
+  const x = i % 8,
+    y = Math.floor(i / 8);
   const d = Math.hypot(x - 3.5, y - 3.5);
   if (d > 4) return "";
   const lit = i % 11 === 0;
