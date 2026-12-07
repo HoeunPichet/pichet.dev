@@ -26,15 +26,39 @@ export function CinematicStage() {
 
   useEffect(() => {
     if (!caps?.webgl) return;
-    // Defer WebGL until the browser is idle so it never blocks first paint.
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setReady(true), { timeout: 1200 });
-      return () => (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) setReady(true);
+    };
+    // Low-tier devices (phones, low memory) load WebGL only once the visitor
+    // interacts, so the 3D bundle never competes with first paint or input.
+    if (caps.tier === "low") {
+      const events = ["pointerdown", "touchstart", "wheel", "keydown", "scroll"] as const;
+      const onFirst = () => {
+        events.forEach((e) => window.removeEventListener(e, onFirst));
+        start();
+      };
+      events.forEach((e) => window.addEventListener(e, onFirst, { passive: true, once: true }));
+      return () => {
+        cancelled = true;
+        events.forEach((e) => window.removeEventListener(e, onFirst));
+      };
     }
-    const t = window.setTimeout(() => setReady(true), 300);
-    return () => window.clearTimeout(t);
-  }, [caps?.webgl]);
+    // Otherwise defer until the browser is idle so it never blocks first paint.
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(start, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const t = window.setTimeout(start, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, [caps?.webgl, caps?.tier]);
 
   const showCanvas = Boolean(caps?.webgl && ready && !lost);
   const stageRef = useRef<HTMLDivElement>(null);

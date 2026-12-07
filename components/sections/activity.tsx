@@ -10,13 +10,13 @@ const fmt = (iso: string) =>
 export function Activity() {
   return (
     <Chapter id="activity" className="overflow-hidden py-32">
-      <p
+      {/* Decorative: drawn with CSS content so it is not text for assistive tech. */}
+      <div
         data-drift
         aria-hidden
-        className="pointer-events-none font-display text-[clamp(6rem,22vw,24rem)] leading-none font-medium tracking-[-0.06em] whitespace-nowrap text-line opacity-60 select-none"
-      >
-        IN THE OPEN
-      </p>
+        data-text="IN THE OPEN"
+        className="pointer-events-none font-display text-[clamp(6rem,22vw,24rem)] leading-none font-medium tracking-[-0.06em] whitespace-nowrap text-line opacity-60 select-none before:content-[attr(data-text)]"
+      />
       <div className="section-pad -mt-[clamp(1rem,4vw,4rem)] grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <ActLabel id="activity" />

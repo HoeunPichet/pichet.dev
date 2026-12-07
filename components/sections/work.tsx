@@ -38,7 +38,7 @@ export function Work() {
               <Link
                 href={`/projects/${p.slug}/`}
                 className="group relative block overflow-hidden rounded-[2px] border border-line lg:col-span-7"
-                aria-label={`${p.name} case study`}
+                aria-hidden="true"
                 tabIndex={-1}
               >
                 <ProjectPoster project={p} className="aspect-[4/3] w-full transition-transform duration-1000 ease-out-expo group-hover:scale-[1.03] motion-full:lg:aspect-auto motion-full:lg:h-[58vh]" />

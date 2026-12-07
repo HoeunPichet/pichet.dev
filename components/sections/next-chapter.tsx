@@ -17,7 +17,7 @@ export function NextChapter() {
         </h2>
         <ol className="mt-20 flex flex-col items-center gap-10 text-center [perspective:900px]">
           {steps.map((s, i) => (
-            <li key={s.label} data-horizon-step className="flex flex-col items-center" style={{ opacity: 1 - i * 0.12 }}>
+            <li key={s.label} data-horizon-step className="flex flex-col items-center">
               <span className="meta">{s.note}</span>
               <span className={i === 0 ? "font-display text-step-4" : "font-display text-step-3 text-muted"}>{s.label}</span>
               {i < steps.length - 1 ? <span aria-hidden className="mt-8 block h-12 w-px bg-line-strong" /> : null}

@@ -40,7 +40,8 @@ function about(root: HTMLElement) {
   const words = q(root, "[data-word]");
   gsap.fromTo(
     words,
-    { opacity: 0.14 },
+    // Starts at 0.42 so unlit words still meet the 3:1 large-text contrast minimum.
+    { opacity: 0.42 },
     {
       opacity: 1,
       ease: "none",
@@ -96,7 +97,7 @@ function work(root: HTMLElement, { isDesktop }: Ctx) {
     };
   }
   q(root, "[data-project]").forEach((card) => {
-    gsap.fromTo(card, { scale: 0.94, opacity: 0.4 }, { scale: 1, opacity: 1, ease, scrollTrigger: { trigger: card, start: "top 95%", end: "top 55%", scrub: true } });
+    gsap.fromTo(card, { scale: 0.94, y: 40 }, { scale: 1, y: 0, ease, scrollTrigger: { trigger: card, start: "top 95%", end: "top 55%", scrub: true } });
   });
   return undefined;
 }
@@ -176,6 +177,12 @@ const registry: Record<string, (root: HTMLElement, ctx: Ctx) => void | (() => vo
   "case-study": caseStudy,
 };
 
+/** The opening reveal runs immediately; it is above the fold. */
+export function buildHeroIntro() {
+  const heroEl = document.querySelector<HTMLElement>("[data-choreo='top']");
+  if (heroEl) heroIntro(heroEl);
+}
+
 /** Builds all section timelines. Returns a cleanup for non-GSAP side effects. */
 export function buildChoreography(isDesktop: boolean): () => void {
   const cleanups: (() => void)[] = [];
@@ -184,8 +191,6 @@ export function buildChoreography(isDesktop: boolean): () => void {
     const c = fn?.(el, { isDesktop });
     if (typeof c === "function") cleanups.push(c);
   });
-  const heroEl = document.querySelector<HTMLElement>("[data-choreo='top']");
-  if (heroEl) heroIntro(heroEl);
   ScrollTrigger.refresh();
   return () => cleanups.forEach((c) => c());
 }

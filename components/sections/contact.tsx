@@ -18,9 +18,12 @@ export function Contact() {
           <MaskLines lines={["The next great system", "starts with a", "conversation."]} />
         </h2>
         <div className="mt-14 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <a href={mailto} className="group font-display text-step-3 break-all hover:text-accent" data-testid="email-link">
+          <a href={mailto} className="group font-display text-step-2 hover:text-accent sm:text-step-3" data-testid="email-link">
             <Mail className="mr-4 inline size-[0.7em] -translate-y-[0.06em]" aria-hidden />
-            <span className="link-underline">{EMAIL}</span>
+            <span className="link-underline">
+              {EMAIL.split("@")[0]}
+              <wbr />@{EMAIL.split("@")[1]}
+            </span>
           </a>
           <div className="flex flex-wrap gap-3">
             <CopyEmail email={EMAIL} />
