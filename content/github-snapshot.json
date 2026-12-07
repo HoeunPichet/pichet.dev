@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-07",
+  "method": "Compiled from public repository clones (latest commit dates read from git history). Regenerate with `pnpm github:snapshot`.",
+  "profile": "https://github.com/HoeunPichet",
+  "repositories": [
+    { "name": "Assory", "language": "TypeScript", "lastCommit": "2026-08-02", "summary": "Point-of-sale system on Next.js 16, Prisma and PostgreSQL." },
+    { "name": "portfolio-pichet-dev", "language": "TypeScript", "lastCommit": "2025-11-23", "summary": "Previous personal portfolio (Next.js 15)." },
+    { "name": "TODO-LIST-AI", "language": "TypeScript", "lastCommit": "2025-10-07", "summary": "Task board with drag-and-drop and local persistence." },
+    { "name": "Springboot-Mini-Project1", "language": "Java", "lastCommit": "2025-10-01", "summary": "Team-built article management REST API with JWT." },
+    { "name": "Spring-Circuit-Breaker", "language": "Java", "lastCommit": "2025-09-13", "summary": "Reactive Resilience4j circuit breaker, retry and time limiter." },
+    { "name": "Spring-Cloud-Gateway", "language": "Java", "lastCommit": "2025-09-05", "summary": "Gateway routing, Eureka discovery and load balancing." },
+    { "name": "ThreeJS", "language": "JavaScript", "lastCommit": "2025-04-25", "summary": "Three.js GLB viewer with web push notifications." },
+    { "name": "quiz-class-ui", "language": "JavaScript", "lastCommit": "2025-04-10", "summary": "Classroom quiz web client." }
+  ]
+}
