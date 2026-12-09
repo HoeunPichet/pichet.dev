@@ -47,18 +47,7 @@ const palettes = {
   },
 } as const;
 const ACCENT_SHARE = 0.42;
-const OUTLINE = 1.09; // inverted-hull outline thickness (relative scale)
-
-/** 3-step toon ramp: hard light/mid/shadow bands, no gradients. */
-function toonRamp() {
-  const data = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]);
-  const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
-  tex.minFilter = THREE.NearestFilter;
-  tex.magFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
+const OUTLINE = 1.055; // thin inverted-hull outline: a 3D toy with a cartoon edge
 
 /** Overshoot-then-settle: arrivals land with a small cartoon bounce. */
 function backOut(t: number) {
@@ -68,7 +57,7 @@ function backOut(t: number) {
 }
 
 /**
- * The engineering core, as plain Three.js (no React): toon-shaded instanced
+ * The engineering core, as plain Three.js (no React): clay-shaded instanced
  * modules with inverted-hull ink outlines that re-form per chapter. `update` derives
  * everything from `sceneState.position`, so the scene is a pure function of
  * scroll and plays backwards too. React only mounts `group` and calls update.
@@ -79,10 +68,9 @@ export class CoreRig {
   private readonly animate: boolean;
   private readonly theme: RigTheme;
   private readonly geometry = new RoundedBoxGeometry(1, 1, 1, 3, 0.24);
-  private readonly ramp = toonRamp();
-  private readonly bodyMaterial: THREE.MeshToonMaterial;
+  private readonly bodyMaterial: THREE.MeshStandardMaterial;
   private readonly inkMaterial: THREE.MeshBasicMaterial;
-  private readonly sunMaterial: THREE.MeshToonMaterial;
+  private readonly sunMaterial: THREE.MeshStandardMaterial;
   private readonly base: THREE.InstancedMesh;
   private readonly outline: THREE.InstancedMesh;
   private readonly core: THREE.Mesh;
@@ -120,13 +108,18 @@ export class CoreRig {
     this.animate = animate;
     this.smooth.intro = animate && !CoreRig.introPlayed ? 0 : 1;
     const c = palettes[theme];
-    this.bodyMaterial = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: this.ramp });
+    // Soft "clay toy" shading (3D cartoon) rather than hard cel bands.
+    this.bodyMaterial = new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      roughness: 0.48,
+      metalness: 0,
+    });
     this.inkMaterial = new THREE.MeshBasicMaterial({ color: c.ink, side: THREE.BackSide });
-    this.sunMaterial = new THREE.MeshToonMaterial({
+    this.sunMaterial = new THREE.MeshStandardMaterial({
       color: c.accents[1],
-      gradientMap: this.ramp,
+      roughness: 0.35,
       emissive: c.accents[1],
-      emissiveIntensity: 0.25,
+      emissiveIntensity: 0.35,
     });
     this.base = new THREE.InstancedMesh(this.geometry, this.bodyMaterial, count);
     this.outline = new THREE.InstancedMesh(this.geometry, this.inkMaterial, count);
@@ -369,7 +362,6 @@ export class CoreRig {
 
   dispose() {
     this.geometry.dispose();
-    this.ramp.dispose();
     this.bodyMaterial.dispose();
     this.inkMaterial.dispose();
     this.sunMaterial.dispose();

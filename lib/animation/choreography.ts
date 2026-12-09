@@ -91,7 +91,7 @@ function journey(root: HTMLElement, { isDesktop }: Ctx) {
     );
   }
   // The school badge is stamped onto the education card as it scrolls in.
-  const badge = root.querySelector("[data-education] svg");
+  const badge = root.querySelector("[data-education] [data-scene]");
   if (badge) {
     gsap.fromTo(
       badge,
