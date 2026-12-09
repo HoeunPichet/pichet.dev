@@ -1,5 +1,6 @@
 import { profile } from "@/content/profile";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
+import { Portrait } from "@/components/ui/portrait";
 
 /** Each word is its own span so the paragraph can light up as you read. */
 function LitText({ text }: { text: string }) {
@@ -43,11 +44,14 @@ export function About() {
             <LitText text={lead ?? ""} />
           </p>
         </div>
-        <div className="grid gap-10 lg:grid-cols-12">
-          <p className="text-muted max-w-[56ch] lg:col-span-5 lg:col-start-4" data-depth="0.6">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="w-44 sm:w-52 lg:col-span-3 lg:w-full lg:max-w-60" data-depth="0.9">
+            <Portrait className="-rotate-2" />
+          </div>
+          <p className="text-muted max-w-[56ch] lg:col-span-5" data-depth="0.6">
             {second}
           </p>
-          <div className="lg:col-span-4 lg:col-start-9" data-depth="1.2">
+          <div className="lg:col-span-4" data-depth="1.2">
             <p className="meta mb-4">What I value</p>
             <ul className="flex flex-wrap gap-2.5">
               {profile.values.map((v, i) => (

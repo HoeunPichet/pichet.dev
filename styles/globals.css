@@ -878,3 +878,37 @@ html[data-motion="full"] .classroom-tray {
     width: clamp(7rem, 10vw, 9.5rem);
   }
 }
+
+/* Cartoon portrait: a slow breath and an occasional blink. Both end at the
+   resting pose, which is what reduced motion shows. */
+.portrait .portrait-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: portrait-blink 6s infinite;
+}
+.portrait .portrait-body,
+.portrait .portrait-head {
+  animation: portrait-breath 5s ease-in-out infinite;
+}
+.portrait .portrait-head {
+  animation-delay: -0.4s;
+}
+@keyframes portrait-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes portrait-breath {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -2px;
+  }
+}
