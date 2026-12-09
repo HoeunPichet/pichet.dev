@@ -49,7 +49,7 @@ Every claim carries an `evidence.source`. See [docs/content-sources.md](docs/con
 
 ## Deployment (Vercel)
 
-Import the repository in Vercel; `vercel.json` sets `pnpm build` and the `out/` directory. Set `NEXT_PUBLIC_SITE_URL` to the production origin (default `https://pichet.dev`) so canonical URLs, the sitemap and Open Graph tags are correct. No server runtime or environment secrets are needed.
+Import the repository in Vercel with the Next.js framework preset; `vercel.json` sets `pnpm build`. Leave Output Directory at its default: Vercel's Next.js builder handles the static export itself (it needs `.next/routes-manifest.json`), so pointing it at `out/` fails with `NEXT_NO_ROUTES_MANIFEST`. Set `NEXT_PUBLIC_SITE_URL` to the production origin (default `https://pichet.dev`) so canonical URLs, the sitemap and Open Graph tags are correct. No server runtime or environment secrets are needed.
 
 ## Accessibility and motion
 
