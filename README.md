@@ -49,7 +49,9 @@ Every claim carries an `evidence.source`. See [docs/content-sources.md](docs/con
 
 ## Deployment (Vercel)
 
-Import the repository in Vercel with the Next.js framework preset; `vercel.json` sets `pnpm build`. Leave Output Directory at its default: Vercel's Next.js builder handles the static export itself (it needs `.next/routes-manifest.json`), so pointing it at `out/` fails with `NEXT_NO_ROUTES_MANIFEST`. Set `NEXT_PUBLIC_SITE_URL` to the production origin (default `https://pichet.dev`) so canonical URLs, the sitemap and Open Graph tags are correct. No server runtime or environment secrets are needed.
+Import the repository in Vercel with the Next.js framework preset. `vercel.json` sets `pnpm build` and pins the output directory to `.next`, which overrides the dashboard: Vercel's Next.js builder handles the static export itself and needs `.next/routes-manifest.json`, so an Output Directory of `out/` fails with `NEXT_NO_ROUTES_MANIFEST`.
+
+A Husky `pre-push` hook runs `pnpm typecheck`, `pnpm lint` and `pnpm build` before every push. It is installed by `pnpm install` (the `prepare` script); bypass it once with `git push --no-verify`. Set `NEXT_PUBLIC_SITE_URL` to the production origin (default `https://pichet.dev`) so canonical URLs, the sitemap and Open Graph tags are correct. No server runtime or environment secrets are needed.
 
 ## Accessibility and motion
 

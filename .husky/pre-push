@@ -1,0 +1,3 @@
+# Block the push if the site does not typecheck, lint or build.
+# Skip once in an emergency with: git push --no-verify
+pnpm typecheck && pnpm lint && pnpm build
