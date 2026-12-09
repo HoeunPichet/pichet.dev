@@ -88,6 +88,22 @@ test.describe("home", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
+  test("style toggle switches between 3D and 2D and persists", async ({ page }) => {
+    await setPrefs(page, {});
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-style", "3d");
+    const toggle = page.getByTestId("style-toggle");
+    await expect(toggle).toHaveAccessibleName("3D style: switch to 2D cartoon style");
+    await toggle.click();
+    await expect(html).toHaveAttribute("data-style", "2d");
+    await page.reload();
+    await expect(html).toHaveAttribute("data-style", "2d");
+    await expect(page.getByTestId("style-toggle")).toHaveAccessibleName(
+      "2D style: switch to 3D cartoon style",
+    );
+  });
+
   test("motion toggle switches to reduced mode and keeps content visible", async ({ page }) => {
     await setPrefs(page, { motion: "full" });
     await page.goto("/");

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { clay, ink } from "@/lib/rendering/clay";
 import { useSceneMotion } from "./lazy-scene";
-import { geo, Toy } from "./toy";
+import { geo, ShadowCatcher, Toy } from "./toy";
 
 function shieldShape() {
   const s = new THREE.Shape();
@@ -67,39 +67,42 @@ export function EmblemScene() {
   });
 
   return (
-    <group ref={root} rotation={[0, 0, -0.05]}>
-      <mesh geometry={shield} material={clay("#3a6fd1", 0.4)} />
-      <mesh geometry={shield} material={ink()} scale={1.05} />
-      {/* ring and disc */}
-      <Toy
-        geometry={geo.cylinder}
-        color="#fdfbf3"
-        position={[0, -0.02, 0.24]}
-        rotation={[Math.PI / 2, 0, 0]}
-        scale={[0.72, 0.08, 0.72]}
-        outline={0.03}
-        roughness={0.35}
-      />
-      <Toy
-        geometry={geo.cylinder}
-        color="#cfe6ff"
-        position={[0, -0.02, 0.29]}
-        rotation={[Math.PI / 2, 0, 0]}
-        scale={[0.58, 0.04, 0.58]}
-        outline={0}
-      />
-      {/* taegeuk */}
-      <group position={[0, -0.02, 0.31]} rotation={[0, 0, 1.08]}>
+    <>
+      <ShadowCatcher position={[0, 0, -0.9]} scale={6} opacity={0.3} />
+      <group ref={root} rotation={[0, 0, -0.05]}>
+        <mesh geometry={shield} material={clay("#3a6fd1", 0.4)} castShadow receiveShadow />
+        <mesh geometry={shield} material={ink()} scale={1.05} />
+        {/* ring and disc */}
         <Toy
           geometry={geo.cylinder}
-          color="#2f5fc4"
+          color="#fdfbf3"
+          position={[0, -0.02, 0.24]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[0.42, 0.06, 0.42]}
-          position={[0, 0, 0.03]}
-          outline={0.04}
+          scale={[0.72, 0.08, 0.72]}
+          outline={0.03}
+          roughness={0.35}
         />
-        <mesh geometry={red} material={clay("#ff4d43", 0.35, 0.1)} position={[0, 0, 0.03]} />
+        <Toy
+          geometry={geo.cylinder}
+          color="#cfe6ff"
+          position={[0, -0.02, 0.29]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[0.58, 0.04, 0.58]}
+          outline={0}
+        />
+        {/* taegeuk */}
+        <group position={[0, -0.02, 0.31]} rotation={[0, 0, 1.08]}>
+          <Toy
+            geometry={geo.cylinder}
+            color="#2f5fc4"
+            rotation={[Math.PI / 2, 0, 0]}
+            scale={[0.42, 0.06, 0.42]}
+            position={[0, 0, 0.03]}
+            outline={0.04}
+          />
+          <mesh geometry={red} material={clay("#ff4d43", 0.35, 0.1)} position={[0, 0, 0.03]} />
+        </group>
       </group>
-    </group>
+    </>
   );
 }

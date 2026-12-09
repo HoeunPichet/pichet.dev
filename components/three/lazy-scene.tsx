@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
+import { useVisualStyle } from "@/hooks/use-visual-style";
 import { cn } from "@/lib/utilities/cn";
 
 const SceneCanvas = dynamic(() => import("./scene-canvas"), { ssr: false });
@@ -18,6 +19,7 @@ type Props = {
   /** The R3F scene (meshes only; lights come from the canvas). */
   children: ReactNode;
   camera?: { position: [number, number, number]; fov: number };
+  shadowSize?: number;
   /** Must make the box positioned (relative/absolute): the canvas fills it. */
   className?: string;
 };
@@ -33,10 +35,12 @@ export function LazyScene({
   fallback,
   children,
   camera = { position: [0, 0, 6], fov: 35 },
+  shadowSize,
   className,
 }: Props) {
   const caps = useDeviceCapabilities();
   const [motion] = useMotionPreference();
+  const [style] = useVisualStyle();
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -57,7 +61,8 @@ export function LazyScene({
   }, [caps?.webgl]);
 
   const animate = motion === "full" && visible;
-  const show = Boolean(caps?.webgl) && near;
+  // The 2D style always shows the flat drawings.
+  const show = style === "3d" && Boolean(caps?.webgl) && near;
   const maxDpr = caps?.tier === "high" ? 1.75 : caps?.tier === "medium" ? 1.5 : 1.25;
 
   return (
@@ -66,7 +71,7 @@ export function LazyScene({
       {show ? (
         <div className="absolute inset-0">
           <SceneMotion.Provider value={animate}>
-            <SceneCanvas animate={animate} camera={camera} maxDpr={maxDpr}>
+            <SceneCanvas animate={animate} camera={camera} maxDpr={maxDpr} shadowSize={shadowSize}>
               <SceneMotion.Provider value={animate}>{children}</SceneMotion.Provider>
             </SceneCanvas>
           </SceneMotion.Provider>

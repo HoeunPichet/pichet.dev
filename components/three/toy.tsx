@@ -42,9 +42,26 @@ export function Toy({
 }) {
   return (
     <group {...group}>
-      <mesh geometry={geometry} material={clay(color, roughness, emissive)} />
+      <mesh
+        geometry={geometry}
+        material={clay(color, roughness, emissive)}
+        castShadow
+        receiveShadow
+      />
       {outline > 0 ? <mesh geometry={geometry} material={ink()} scale={1 + outline} /> : null}
       {children}
+    </group>
+  );
+}
+
+/** Invisible surface that only shows the soft shadows cast onto it. */
+export function ShadowCatcher({ opacity = 0.28, ...group }: GroupProps & { opacity?: number }) {
+  return (
+    <group {...group}>
+      <mesh receiveShadow>
+        <planeGeometry args={[1, 1]} />
+        <shadowMaterial transparent opacity={opacity} />
+      </mesh>
     </group>
   );
 }

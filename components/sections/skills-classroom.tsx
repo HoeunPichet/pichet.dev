@@ -54,6 +54,7 @@ export function SkillsClassroom({ domains }: { domains: SkillDomain[] }) {
           <LazyScene
             className="classroom-room"
             camera={{ position: [0, 0, 20], fov: 30 }}
+            shadowSize={14}
             fallback={
               <>
                 <Teacher />

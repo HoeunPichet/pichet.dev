@@ -6,7 +6,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { sceneState } from "@/lib/animation/scene-state";
 import { clamp, damp, lerp } from "@/lib/animation/easing";
 import { useSceneMotion } from "./lazy-scene";
-import { geo, Toy } from "./toy";
+import { geo, ShadowCatcher, Toy } from "./toy";
 
 const REM = 16;
 const SKY = "#8fd8ff";
@@ -88,6 +88,18 @@ export function ClassroomScene() {
 
   return (
     <group>
+      {/* floor and the wall the board hangs on: they only receive shadows */}
+      <ShadowCatcher
+        position={[0, Y(size.height) + 0.2 * u, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        scale={[viewport.width * 1.2, 12 * u, 1]}
+        opacity={0.3}
+      />
+      <ShadowCatcher
+        position={[0, 0, -2.5 * u]}
+        scale={[viewport.width, viewport.height, 1]}
+        opacity={0.22}
+      />
       {/* Robot teacher, standing left of the board */}
       <group ref={teacher} position={[X(6 * REM), Y(size.height - 6.5 * REM), 0]}>
         <group scale={teacherH / 14 / REM}>

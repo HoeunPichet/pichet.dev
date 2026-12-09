@@ -6,7 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { sceneState } from "@/lib/animation/scene-state";
 import { damp, lerp } from "@/lib/animation/easing";
 import { useSceneMotion } from "./lazy-scene";
-import { geo, Toy } from "./toy";
+import { geo, ShadowCatcher, Toy } from "./toy";
 
 const SKIN = "#e8b08a";
 const HAIR = "#1f1a2b";
@@ -47,6 +47,12 @@ export function AvatarScene() {
 
   return (
     <group ref={root} position={[0, -0.05, 0]}>
+      <ShadowCatcher
+        position={[0, -2, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        scale={8}
+        opacity={0.35}
+      />
       {/* temple-stone seat */}
       <Toy
         geometry={geo.slab}
