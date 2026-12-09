@@ -88,6 +88,15 @@ test.describe("home", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
+  test("background world is decorative and never catches input", async ({ page }) => {
+    await setPrefs(page, {});
+    await page.goto("/");
+    const world = page.getByTestId("world");
+    await expect(world).toHaveAttribute("aria-hidden", "true");
+    await expect(world).toHaveCSS("pointer-events", "none");
+    await expect(world.locator(".world-item").first()).toBeAttached();
+  });
+
   test("style toggle switches between 3D and 2D and persists", async ({ page }) => {
     await setPrefs(page, {});
     await page.goto("/");

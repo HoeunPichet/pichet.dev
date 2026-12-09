@@ -1072,3 +1072,277 @@ html[data-motion="full"][data-style="3d"] .classroom-slate {
   padding-bottom: 0.2em;
   margin-bottom: -0.2em;
 }
+
+/* ------------------------------------------------------------------------ */
+/* Background world (components/cinematic/sky-world.tsx). One --p variable   */
+/* (page progress) drives every piece; idle motion is transform-only CSS.    */
+/* ------------------------------------------------------------------------ */
+.world {
+  --p: 0;
+  --w-line: color-mix(in oklab, var(--ink) 55%, transparent);
+  --w-shade: rgb(28 26 51 / 0.12);
+  --w-cloud: #ffffff;
+  --w-hill: #a8e6b8;
+  --w-hill-far: #cdeccf;
+  --w-leaf: #6fd39a;
+  --w-pine: #4fbf8b;
+  --w-trunk: #c58a5c;
+  --w-bird: #4a4763;
+  --w-plane: #ffffff;
+  --w-plane-2: var(--c-coral);
+  --w-window: var(--c-sky);
+  --w-trail: rgb(255 255 255 / 0.9);
+  --w-rocket: #f4f1ff;
+  --w-star: var(--c-sun);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  /* Past the opening, the reading column fades the scenery so copy stays
+     clean; the margins keep it at full strength. */
+  --mid: calc(1 - min(1, var(--p) * 25) * 0.62);
+  mask-image: linear-gradient(
+    90deg,
+    #000,
+    rgb(0 0 0 / var(--mid)) 16%,
+    rgb(0 0 0 / var(--mid)) 84%,
+    #000
+  );
+}
+:root[data-theme="dark"] .world {
+  --w-line: rgb(5 6 15 / 0.85);
+  --w-shade: rgb(0 0 0 / 0.2);
+  --w-cloud: #343a6e;
+  --w-hill: #1f5a55;
+  --w-hill-far: #193f4a;
+  --w-leaf: #2f8f6f;
+  --w-pine: #237860;
+  --w-trunk: #6b4a3a;
+  --w-bird: #b9b6cc;
+  --w-plane: #d9d6ee;
+  --w-trail: rgb(185 182 204 / 0.35);
+  --w-rocket: #d9d6ee;
+  --w-star: #fff4e0;
+}
+html[data-motion="reduced"] .world {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+/* Sky tint: a soft day sky that deepens toward "space" further down. */
+.world-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--c-sky) 34%, transparent), transparent 62%),
+    linear-gradient(0deg, color-mix(in oklab, var(--c-lilac) 28%, transparent), transparent 60%);
+  opacity: calc(1 - var(--p) * 0.6);
+}
+:root[data-theme="dark"] .world-sky {
+  background:
+    radial-gradient(70% 50% at 70% 10%, rgb(92 200 255 / 0.1), transparent 70%),
+    linear-gradient(180deg, transparent 40%, rgb(182 156 255 / 0.08));
+  opacity: 1;
+}
+.world-stars {
+  position: absolute;
+  inset: -10% 0;
+  opacity: clamp(0, (var(--p) - 0.5) * 4, 0.9);
+  transform: translate3d(0, calc(var(--p) * 12vh), 0);
+}
+.world-stars-far {
+  transform: translate3d(0, calc(var(--p) * 5vh), 0);
+}
+:root[data-theme="dark"] .world-stars {
+  opacity: max(0.45, clamp(0, (var(--p) - 0.4) * 3, 0.95));
+}
+:root[data-theme="light"] .world-moon,
+:root[data-theme="dark"] .world-sun {
+  display: none;
+}
+
+.world-item {
+  position: absolute;
+  opacity: var(--o);
+  transform: translate3d(0, calc((var(--p) - var(--at)) * var(--s) * 100vh), 0) rotate(var(--rot));
+  will-change: transform;
+}
+.world-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(6rem, 16vh, 11rem);
+  transform: translate3d(0, calc(var(--p) * 500vh), 0);
+  will-change: transform;
+}
+.world-flora span {
+  position: absolute;
+  bottom: 52%;
+  display: block;
+}
+
+/* 2D: flat drawings. 3D: the gloss and shade overlays, plus a soft drop. */
+.world .w3 {
+  display: none;
+}
+:root[data-style="3d"] .world .w3 {
+  display: inline;
+}
+:root[data-style="3d"] .world-art,
+:root[data-style="3d"] .world-flora span {
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.16));
+}
+:root[data-style="3d"][data-theme="dark"] .world-art {
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.4));
+}
+
+/* Idle motion. Durations come from each item (--dur). */
+.world-anim {
+  animation: var(--dur) ease-in-out infinite alternate both;
+}
+.world-drift {
+  animation-name: w-drift;
+}
+.world-bob {
+  animation-name: w-bob;
+}
+.world-orbit {
+  animation-name: w-orbit;
+}
+.world-cruise {
+  animation-name: w-cruise;
+}
+.world-fly,
+.world-fly-back {
+  animation: w-fly var(--dur) linear infinite;
+}
+.world-fly-back {
+  animation-direction: reverse;
+}
+.world-fly-back .world-art {
+  transform: scaleX(-1);
+}
+.w-wing {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: w-flap 0.7s ease-in-out infinite alternate;
+}
+.w-flame {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: w-flame 0.18s ease-in-out infinite alternate;
+}
+.w-spin {
+  animation: w-spin 60s linear infinite;
+}
+.w-blink {
+  animation: w-blink 1.4s steps(2, jump-none) infinite;
+}
+.w-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: w-twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes w-drift {
+  from {
+    transform: translateX(-28px);
+  }
+  to {
+    transform: translateX(28px);
+  }
+}
+@keyframes w-bob {
+  from {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(10px) rotate(2deg);
+  }
+}
+@keyframes w-orbit {
+  from {
+    transform: translate(-20px, 8px) rotate(-14deg);
+  }
+  to {
+    transform: translate(20px, -8px) rotate(10deg);
+  }
+}
+@keyframes w-cruise {
+  from {
+    transform: translate(-3vw, 4vh);
+  }
+  to {
+    transform: translate(4vw, -5vh);
+  }
+}
+@keyframes w-fly {
+  from {
+    transform: translateX(-40vw);
+  }
+  to {
+    transform: translateX(120vw);
+  }
+}
+@keyframes w-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@keyframes w-flame {
+  from {
+    transform: scaleY(0.8);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
+}
+@keyframes w-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes w-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes w-twinkle {
+  from {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Phones: smaller pieces, fewer of them. */
+@media (max-width: 639.98px) {
+  .world-item {
+    scale: 0.6;
+    transform-origin: left top;
+  }
+  .world-wide {
+    display: none;
+  }
+  .world-flora span {
+    scale: 0.75;
+    transform-origin: bottom center;
+  }
+}
+
+/* Reduced motion: the opening view, completely still. */
+html[data-motion="reduced"] .world *,
+html[data-motion="reduced"] .world-anim {
+  animation: none !important;
+}
+html[data-motion="reduced"] .world-fly .world-art,
+html[data-motion="reduced"] .world-fly-back .world-art {
+  translate: 8vw 0;
+}
