@@ -46,7 +46,7 @@ All content is typed in `content/`. Each skill, project and journey stage carrie
 3. **HUNESION start date** — not published; shown as "Current".
 4. **Quiz Clash** — was it a team challenge? Who built the API? Role is stated as "frontend developer for the web client".
 5. **MyBatis** — shown as applied based on the previous portfolio and the brief; no public code uses it.
-6. **KSHRD** — the GitHub org and the mini-project README point to the Korea Software HRD Center 13th generation Spring Advanced course. The site says "an advanced Spring Boot course" without naming the institution or claiming a qualification. Confirm before naming it.
+6. **KSHRD** — confirmed by Pichet on 9 Dec 2026: he studied at the Korea Software HRD Center and has finished. Named in the Journey chapter as completed education, with a cartoon redraw of the school emblem (simplified, no lettering). No endorsement implied.
 7. **Profile photo** — none used; no verified public portrait was found.
 8. **Resume** — no approved resume exists in the repos; no download link is shown.
 

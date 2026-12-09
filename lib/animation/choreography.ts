@@ -90,6 +90,21 @@ function journey(root: HTMLElement, { isDesktop }: Ctx) {
       },
     );
   }
+  // The school badge is stamped onto the education card as it scrolls in.
+  const badge = root.querySelector("[data-education] svg");
+  if (badge) {
+    gsap.fromTo(
+      badge,
+      { scale: 0.4, rotate: -40, opacity: 0 },
+      {
+        scale: 1,
+        rotate: -3,
+        opacity: 1,
+        ease: "back.out(2)",
+        scrollTrigger: { trigger: badge, start: "top 95%", end: "top 70%", scrub: SCRUB },
+      },
+    );
+  }
   q(root, "[data-stage]").forEach((stage, i) => {
     const card = stage.querySelector("[data-stage-body]");
     const num = stage.querySelector("[data-stage-num]");

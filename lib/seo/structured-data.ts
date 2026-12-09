@@ -1,11 +1,12 @@
+import { education } from "@/content/education";
 import { profile } from "@/content/profile";
 import { site } from "@/content/site";
 import { socials } from "@/content/socials";
 import type { Project } from "@/content/types";
 
 /**
- * Person structured data. Only verified facts: no education, employer dates
- * or credentials that are not publicly confirmed.
+ * Person structured data. Only verified facts: no employer dates or
+ * credentials that are not confirmed. Education is owner-confirmed.
  */
 export function personJsonLd() {
   return {
@@ -22,6 +23,12 @@ export function personJsonLd() {
       "@type": "PostalAddress",
       addressLocality: profile.locality,
       addressCountry: profile.countryCode,
+    },
+    alumniOf: {
+      "@type": "EducationalOrganization",
+      name: education.school,
+      alternateName: education.shortName,
+      url: education.url,
     },
     sameAs: socials.filter((s) => s.id !== "email" && !s.evidence.review).map((s) => s.href),
     knowsAbout: [

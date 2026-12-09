@@ -56,9 +56,16 @@ describe("content integrity", () => {
     expect(safeExternalUrl("https://evil.example/")).toBeNull();
   });
 
-  it("structured data has no education claims and escapes script breakouts", () => {
+  it("structured data claims only owner-confirmed education and escapes script breakouts", () => {
     const ld = personJsonLd();
-    expect(ld).not.toHaveProperty("alumniOf");
+    // KSHRD was confirmed by the owner on 9 Dec 2026; nothing else may be added.
+    expect(ld.alumniOf).toEqual({
+      "@type": "EducationalOrganization",
+      name: "Korea Software HRD Center",
+      alternateName: "KSHRD",
+      url: "https://www.kshrd.com.kh/",
+    });
+    expect(ld).not.toHaveProperty("hasCredential");
     expect(ld.jobTitle).toBe("Software Engineer");
     expect(jsonLdString({ a: "</script>" })).not.toContain("</script>");
   });

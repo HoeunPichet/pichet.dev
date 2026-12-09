@@ -2,6 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import { journey } from "@/content/journey";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
 import { ExternalLink } from "@/components/ui/external-link";
+import { KshrdBadge } from "@/components/ui/kshrd-badge";
+import { education } from "@/content/education";
 import { cn } from "@/lib/utilities/cn";
 import { cssVar, fillAt } from "@/lib/utilities/palette";
 
@@ -17,10 +19,30 @@ export function Journey() {
             journey
           </h2>
         </div>
-        <p className="text-muted self-end lg:col-span-4 lg:col-start-9">
-          Thematic milestones. Each links to public work that shows the stage; dates are only
-          implied by those repositories.
-        </p>
+        <div className="flex flex-col gap-6 self-end lg:col-span-5 lg:col-start-8">
+          <p className="text-muted">
+            Thematic milestones. Each links to public work that shows the stage; dates are only
+            implied by those repositories.
+          </p>
+          <section
+            aria-labelledby="education-title"
+            className="sticker flex items-center gap-5 p-5"
+            data-education
+          >
+            <KshrdBadge className="w-16 shrink-0 -rotate-3 sm:w-20" />
+            <div>
+              <h3 id="education-title" className="meta">
+                Education · {education.status}
+              </h3>
+              <p className="font-display text-step-1 mt-1 leading-tight">
+                <ExternalLink href={education.url} className="hover:underline">
+                  {education.school} ({education.shortName})
+                </ExternalLink>
+              </p>
+              <p className="text-muted mt-1 text-sm">{education.detail}</p>
+            </div>
+          </section>
+        </div>
       </div>
 
       <div className="relative mt-24">
