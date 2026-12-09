@@ -1038,3 +1038,37 @@ html[data-motion="full"][data-style="3d"] .classroom-slate {
     0 8px 0 var(--ink),
     0 34px 50px -18px rgb(0 0 0 / 0.6);
 }
+
+/* Extruded display type for the 3D style. A stack of hard text-shadows
+   builds the side walls of each letter, an ink rim closes the edge and a soft
+   shadow lands it on the page. It is all paint on the real heading text, so
+   reading, selection, SEO and screen readers are unchanged. Sizes are in em,
+   so depth scales with the type. Small titles and body text stay flat. */
+:root[data-style="3d"] {
+  --ex: color-mix(in oklab, var(--accent-2) 72%, var(--ink));
+  --ex-cast: rgb(0 0 0 / 0.32);
+}
+:root[data-style="3d"][data-theme="dark"] {
+  --ex: color-mix(in oklab, var(--accent-2) 55%, var(--ink));
+  --ex-cast: rgb(0 0 0 / 0.55);
+}
+:root[data-style="3d"] :is(h1, h2, h3).font-display:not(.text-step-1, .outline-word),
+:root[data-style="3d"] .outline-word {
+  text-shadow:
+    0.008em 0.01em 0 var(--ex),
+    0.016em 0.02em 0 var(--ex),
+    0.024em 0.03em 0 var(--ex),
+    0.032em 0.04em 0 var(--ex),
+    0.04em 0.05em 0 var(--ex),
+    0.048em 0.06em 0 var(--ex),
+    0.056em 0.07em 0 var(--ink),
+    0.07em 0.13em 0.12em var(--ex-cast);
+}
+:root[data-style="3d"] .outline-word {
+  --ex: color-mix(in oklab, var(--accent) 50%, var(--ink));
+}
+/* Give extruded lines room below their reveal mask so the depth is not cut. */
+:root[data-style="3d"] .mask-line {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
