@@ -294,13 +294,16 @@
     will-change: transform;
   }
 
+  /* Content column: full-bleed sections, but text and cards stay inside a
+     centred column of at most --content-max. Padding (not max-width) keeps
+     backgrounds and scroll tracks full width. */
   .section-pad {
-    padding-inline: var(--gutter);
+    padding-inline: max(var(--gutter), (100% - var(--content-max)) / 2);
   }
   /* Leave room for the chapter rail on wide screens. */
   @media (min-width: 1280px) {
     .section-pad {
-      padding-right: calc(var(--gutter) + 3.5rem);
+      padding-right: max(calc(var(--gutter) + 3.5rem), (100% - var(--content-max)) / 2);
     }
   }
 

@@ -21,35 +21,38 @@ export function Hero() {
       </div>
 
       <div className="section-pad relative">
-        <p className="speech mb-5 sm:mb-8" data-hero-fade>
-          Hi, I&apos;m {profile.displayName}.
-        </p>
-        <h1
-          id="top-title"
-          className="font-display text-step-6 leading-[0.88] font-semibold tracking-[-0.03em] uppercase"
-        >
-          <span className="block" data-hero-line="1">
-            <span className="mask-line">
-              <span>Hoeun</span>
-            </span>
-          </span>
-          <span className="block pl-[10vw] sm:pl-[20vw]" data-hero-line="2">
-            <span className="mask-line">
-              <span className="outline-word">Pichet</span>
-            </span>
-          </span>
-        </h1>
-        <div className="mt-6 grid gap-6 sm:mt-10 lg:grid-cols-12" data-hero-fade>
-          <p className="lg:col-span-3">
-            <span className="chip">{profile.role}</span>
+        {/* Text keeps the left column; the 3D core sits in the open space to the right. */}
+        <div className="lg:max-w-[min(100%,46rem)]">
+          <p className="speech mb-5 sm:mb-8" data-hero-fade>
+            Hi, I&apos;m {profile.displayName}.
           </p>
-          <p className="font-display text-step-2 leading-tight font-medium lg:col-span-7 lg:col-start-5">
-            Engineering{" "}
-            <span className="swash" style={{ ["--swash" as string]: "var(--c-sky)" }}>
-              systems
+          <h1
+            id="top-title"
+            className="font-display text-[clamp(3.2rem,1.2rem+7vw,8rem)] leading-[0.9] font-semibold tracking-[-0.02em] uppercase"
+          >
+            <span className="block" data-hero-line="1">
+              <span className="mask-line">
+                <span>Hoeun</span>
+              </span>
             </span>
-            . Creating <span className="swash">experiences</span>.
-          </p>
+            <span className="block pl-[0.4em]" data-hero-line="2">
+              <span className="mask-line">
+                <span className="outline-word">Pichet</span>
+              </span>
+            </span>
+          </h1>
+          <div className="mt-6 flex flex-col items-start gap-4 sm:mt-8" data-hero-fade>
+            <p>
+              <span className="chip">{profile.role}</span>
+            </p>
+            <p className="font-display text-step-2 leading-tight font-medium">
+              Engineering{" "}
+              <span className="swash" style={{ ["--swash" as string]: "var(--c-sky)" }}>
+                systems
+              </span>
+              . Creating <span className="swash">experiences</span>.
+            </p>
+          </div>
         </div>
       </div>
 

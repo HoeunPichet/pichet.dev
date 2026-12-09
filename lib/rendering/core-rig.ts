@@ -6,12 +6,15 @@ import {
   chapterFormations,
   clusterCenter,
   getFormation,
+  HERO_RADIUS,
   prng,
   transitionWeight,
   WORKFLOW_NODES,
   workflowNode,
 } from "./formations";
 import { sampleCamera } from "./camera-path";
+
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 export type RigTheme = "dark" | "light";
 
@@ -96,7 +99,16 @@ export class CoreRig {
   private readonly target = new THREE.Vector3();
   private readonly colorA = new THREE.Color();
   private readonly colorB = new THREE.Color();
-  private readonly smooth = { position: 0, intro: 0, fx: 0, fy: 0, fz: 0, px: 0, py: 0 };
+  private readonly smooth = {
+    position: 0,
+    intro: 0,
+    energy: 0,
+    fx: 0,
+    fy: 0,
+    fz: 0,
+    px: 0,
+    py: 0,
+  };
   private fog: THREE.Fog;
   private primed = false;
   /** The opening assembly plays once per page view, not on every rebuild (theme switch). */
@@ -215,7 +227,17 @@ export class CoreRig {
     const w = i === last ? 0 : transitionWeight(p - i);
     const A = this.formations[i]!;
     const B = this.formations[Math.min(last, i + 1)]!;
-    const energy = Math.min(1.5, Math.abs(state.velocity) * 0.25);
+    // Scroll energy is eased in and out. Feeding the raw per-event velocity
+    // straight into scale and rotation made every module jitter while scrolling.
+    const energyTarget = animate ? Math.min(0.6, Math.abs(state.velocity) * 0.1) : 0;
+    s.energy = lerp(s.energy, energyTarget, damp(3, dt));
+    const energy = s.energy;
+    // The opening shell turns slowly as one object instead of every module
+    // spinning on its own axis (which made the ink outlines crawl).
+    const heroWeight = 1 - smoothstep(clamp(p / 0.7));
+    const heroAngle = time * 0.09 * heroWeight;
+    const cosA = Math.cos(heroAngle);
+    const sinA = Math.sin(heroAngle);
     const { dummy, delay, spin } = this;
 
     const outline = this.outline;
@@ -231,6 +253,11 @@ export class CoreRig {
       let y = lerp(A.positions[k3 + 1]!, B.positions[k3 + 1]!, wk);
       let z = lerp(A.positions[k3 + 2]!, B.positions[k3 + 2]!, wk);
       let sc = lerp(A.scales[k]!, B.scales[k]!, clamp(wk));
+      if (heroWeight > 0) {
+        const rx = x * cosA - z * sinA;
+        z = x * sinA + z * cosA;
+        x = rx;
+      }
       // Opening: modules pop in from a wide scatter.
       if (intro < 1) {
         const spread = (1 - intro) * (6 + d * 10);
@@ -244,13 +271,18 @@ export class CoreRig {
       const flight = Math.sin(clamp(raw) * Math.PI);
       y += flight * Math.sin(k) * 0.6;
       z += flight * Math.cos(k * 0.5) * 0.8;
-      if (animate) y += Math.sin(time * 0.9 + k) * 0.04;
+      if (animate) y += Math.sin(time * 0.6 + k) * 0.03 * (1 - heroWeight);
 
-      const stretch = 1 + flight * 0.38 + energy * 0.12;
+      const stretch = 1 + flight * 0.38 + energy * 0.1;
       const squash = 1 / Math.sqrt(stretch);
       dummy.position.set(x, y, z);
-      const turn = time * 0.18 + flight * 1.6 + energy * 0.5;
-      dummy.rotation.set(spin[k3]! * turn, spin[k3 + 1]! * turn, spin[k3 + 2]! * flight * 2);
+      // A fixed resting tilt per module, plus extra turn only while in flight.
+      const turn = 1 + time * 0.05 * (1 - heroWeight) + flight * 1.6 + energy * 0.4;
+      dummy.rotation.set(
+        spin[k3]! * turn,
+        spin[k3 + 1]! * turn + heroAngle,
+        spin[k3 + 2]! * (1 + flight * 2),
+      );
       const s0 = Math.max(0.0001, sc);
       dummy.scale.set(s0 * squash, s0 * stretch, s0 * squash);
       dummy.updateMatrix();
@@ -264,12 +296,9 @@ export class CoreRig {
 
     // The heart of the core glows only in the opening formation.
     const glow = (1 - clamp(p / 0.9)) * intro;
-    const pulse = animate ? Math.sin(time * 1.6) * 0.04 : 0;
-    this.core.scale.set(
-      0.3 + glow * 0.32 + pulse,
-      0.3 + glow * 0.32 - pulse,
-      0.3 + glow * 0.32 + pulse,
-    );
+    // A slow, uniform breath (the old non-uniform pulse read as a wobble).
+    const pulse = animate ? Math.sin(time * 0.8) * 0.015 : 0;
+    this.core.scale.setScalar(0.3 + glow * 0.22 + pulse);
     this.core.visible = glow > 0.01;
 
     // Workflow connections appear only in the Human + AI chapter.
@@ -298,12 +327,23 @@ export class CoreRig {
     s.px = lerp(s.px, animate ? state.pointer.x : 0, pf);
     s.py = lerp(s.py, animate ? state.pointer.y : 0, pf);
 
+    // Opening shot: the core sits in the open space beside the title rather
+    // than behind it. Landscape: middle of the right half. Portrait: a smaller
+    // core tucked into the top-right corner. Fades out as the camera dollies in.
+    const portrait = aspect < 1.15;
+    const back = portrait ? 1 + 0.5 * heroWeight : 1;
+    const halfH = 9.5 * pull * back * Math.tan((cam.fov * Math.PI) / 360);
+    const halfW = halfH * aspect;
+    const sideX = (portrait ? halfW - HERO_RADIUS * 0.7 : halfW * 0.36) * heroWeight;
+    const sideY = (portrait ? halfH * 0.5 : 0) * heroWeight;
     const [cx, cy, cz] = cam.position;
-    const [tx, ty, tz] = cam.target;
+    const [tx0, ty0, tz] = cam.target;
+    const tx = tx0 - sideX;
+    const ty = ty0 - sideY;
     camera.position.set(
-      tx + (cx - tx) * pull + s.fx + s.px * 0.35,
-      ty + (cy - ty) * pull + s.fy - s.py * 0.22,
-      tz + (cz - tz) * pull + s.fz,
+      tx + (cx - tx0) * pull * back + s.fx + s.px * 0.25,
+      ty + (cy - ty0) * pull * back + s.fy - s.py * 0.15,
+      tz + (cz - tz) * pull * back + s.fz,
     );
     this.target.set(tx + s.fx * 1.4, ty + s.fy * 1.4, tz + s.fz * 1.4);
     camera.lookAt(this.target);

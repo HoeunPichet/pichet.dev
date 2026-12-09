@@ -82,12 +82,19 @@ export function ScrollOrchestrator() {
       sceneState.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
+    // ScrollTrigger only reports velocity while scrolling; clear it when the
+    // scroll settles so the scene never holds a stale "moving" state.
+    const onScrollEnd = () => {
+      sceneState.velocity = 0;
+    };
+    ScrollTrigger.addEventListener("scrollEnd", onScrollEnd);
 
     // Layout can change after fonts load; recompute trigger positions once.
     document.fonts?.ready.then(() => ScrollTrigger.refresh()).catch(() => undefined);
 
     return () => {
       window.removeEventListener("pointermove", onPointer);
+      ScrollTrigger.removeEventListener("scrollEnd", onScrollEnd);
       ctx.revert();
     };
   }, [motion, pathname]);

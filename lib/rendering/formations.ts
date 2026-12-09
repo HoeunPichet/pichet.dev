@@ -42,6 +42,9 @@ export const chapterFormations: FormationName[] = [
 export const SKILL_CLUSTERS = 6;
 export const WORKFLOW_NODES = 7;
 export const PROJECT_PANELS = 4;
+/** Modules in the opening shell: few enough to read as clean, separate blocks. */
+export const HERO_MODULES = 110;
+export const HERO_RADIUS = 1.6;
 
 /** Small fast seeded PRNG (mulberry32). */
 export function prng(seed: number) {
@@ -85,24 +88,19 @@ function build(name: FormationName, n: number): Formation {
     const r3 = rand();
     switch (name) {
       case "core": {
-        // Fibonacci shell around a dense inner lattice: a modular sculpture.
-        const shell = i < n * 0.78;
-        if (shell) {
-          const k = i / (n * 0.78);
-          const y = 1 - 2 * k;
+        // A calm, airy Fibonacci shell around the glowing heart. Only a fixed
+        // number of modules form the shell, spaced so none of them (or their
+        // ink outlines) overlap; the rest wait, hidden, inside the heart and
+        // join in from the next chapter onwards.
+        const shellCount = Math.min(n, HERO_MODULES);
+        if (i < shellCount) {
+          const y = 1 - (2 * (i + 0.5)) / shellCount;
           const rad = Math.sqrt(1 - y * y);
           const th = GOLDEN * i;
-          const R = 2.35;
-          set(i, Math.cos(th) * rad * R, y * R, Math.sin(th) * rad * R, 0.2 + r * 0.16);
+          const R = HERO_RADIUS;
+          set(i, Math.cos(th) * rad * R, y * R, Math.sin(th) * rad * R, 0.2 + r * 0.08);
         } else {
-          const g = Math.round(Math.cbrt(n * 0.22));
-          const j = i - Math.floor(n * 0.78);
-          const gx = j % g;
-          const gy = Math.floor(j / g) % g;
-          const gz = Math.floor(j / (g * g));
-          const step = 0.62;
-          const off = ((g - 1) * step) / 2;
-          set(i, gx * step - off, gy * step - off, gz * step - off, 0.3);
+          set(i, 0, 0, 0, 0);
         }
         break;
       }
