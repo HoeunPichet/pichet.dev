@@ -45,7 +45,11 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
         lastPosition.current += 1;
         if (lastPosition.current > 2) dirty.current = false;
       }
-      advance(time * 1000);
+      // gsap.ticker time is in seconds. With frameloop="never", R3F stores
+      // this value as clock.elapsedTime (seconds) and derives delta from it,
+      // so it must NOT be converted to milliseconds: that ran every idle
+      // animation 1000x too fast and showed up as a constant tremble.
+      advance(time);
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
