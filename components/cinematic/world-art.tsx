@@ -327,21 +327,11 @@ export function Stars({ count = 40, seed = 1 }: { count?: number; seed?: number 
         st.big ? (
           <path
             key={i}
-            className="w-twinkle"
-            style={{ animationDelay: `${-st.d}s`, transformOrigin: `${st.x}px ${st.y}px` }}
             d={`M${st.x} ${st.y - 1.2}l.3.9.9.3-.9.3-.3.9-.3-.9-.9-.3.9-.3z`}
             fill="var(--w-star)"
           />
         ) : (
-          <circle
-            key={i}
-            className="w-twinkle"
-            style={{ animationDelay: `${-st.d}s` }}
-            cx={st.x}
-            cy={st.y}
-            r={st.r * 0.5}
-            fill="var(--w-star)"
-          />
+          <circle key={i} cx={st.x} cy={st.y} r={st.r * 0.5} fill="var(--w-star)" />
         ),
       )}
     </svg>

@@ -1078,7 +1078,6 @@ html[data-motion="full"][data-style="3d"] .classroom-slate {
 /* (page progress) drives every piece; idle motion is transform-only CSS.    */
 /* ------------------------------------------------------------------------ */
 .world {
-  --p: 0;
   --w-line: color-mix(in oklab, var(--ink) 55%, transparent);
   --w-shade: rgb(28 26 51 / 0.12);
   --w-cloud: #ffffff;
@@ -1100,16 +1099,6 @@ html[data-motion="full"][data-style="3d"] .classroom-slate {
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  /* Past the opening, the reading column fades the scenery so copy stays
-     clean; the margins keep it at full strength. */
-  --mid: calc(1 - min(1, var(--p) * 25) * 0.62);
-  mask-image: linear-gradient(
-    90deg,
-    #000,
-    rgb(0 0 0 / var(--mid)) 16%,
-    rgb(0 0 0 / var(--mid)) 84%,
-    #000
-  );
 }
 :root[data-theme="dark"] .world {
   --w-line: rgb(5 6 15 / 0.85);
@@ -1139,7 +1128,6 @@ html[data-motion="reduced"] .world {
   background:
     linear-gradient(180deg, color-mix(in oklab, var(--c-sky) 34%, transparent), transparent 62%),
     linear-gradient(0deg, color-mix(in oklab, var(--c-lilac) 28%, transparent), transparent 60%);
-  opacity: calc(1 - var(--p) * 0.6);
 }
 :root[data-theme="dark"] .world-sky {
   background:
@@ -1150,14 +1138,13 @@ html[data-motion="reduced"] .world {
 .world-stars {
   position: absolute;
   inset: -10% 0;
-  opacity: clamp(0, (var(--p) - 0.5) * 4, 0.9);
-  transform: translate3d(0, calc(var(--p) * 12vh), 0);
+  opacity: 0;
+  will-change: transform, opacity;
 }
-.world-stars-far {
-  transform: translate3d(0, calc(var(--p) * 5vh), 0);
-}
-:root[data-theme="dark"] .world-stars {
-  opacity: max(0.45, clamp(0, (var(--p) - 0.4) * 3, 0.95));
+/* Twinkle the whole far field at once: one composited opacity animation
+   instead of a repaint per star. */
+.world-stars-far svg {
+  animation: w-layer-twinkle 3.6s ease-in-out infinite alternate;
 }
 :root[data-theme="light"] .world-moon,
 :root[data-theme="dark"] .world-sun {
@@ -1167,15 +1154,29 @@ html[data-motion="reduced"] .world {
 .world-item {
   position: absolute;
   opacity: var(--o);
-  transform: translate3d(0, calc((var(--p) - var(--at)) * var(--s) * 100vh), 0) rotate(var(--rot));
   will-change: transform;
 }
 .world-ground {
   position: absolute;
   inset: auto 0 0;
   height: clamp(6rem, 16vh, 11rem);
-  transform: translate3d(0, calc(var(--p) * 500vh), 0);
   will-change: transform;
+}
+/* Off-screen pieces (set by SkyWorld) cost nothing and stop animating. */
+.world [data-off="1"] {
+  display: none;
+}
+/* After the opening, the reading column fades the scenery so copy stays clean;
+   the margins keep it at full strength. A fixed mask, toggled once. */
+@media (min-width: 640px) {
+  .world.is-reading {
+    mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.38) 16%, rgb(0 0 0 / 0.38) 84%, #000);
+  }
+}
+@media (max-width: 639.98px) {
+  .world.is-reading .world-item {
+    opacity: calc(var(--o) * 0.5);
+  }
 }
 .world-flora span {
   position: absolute;
@@ -1190,12 +1191,15 @@ html[data-motion="reduced"] .world {
 :root[data-style="3d"] .world .w3 {
   display: inline;
 }
-:root[data-style="3d"] .world-art,
-:root[data-style="3d"] .world-flora span {
-  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.16));
-}
-:root[data-style="3d"][data-theme="dark"] .world-art {
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.4));
+/* Soft drop shadows are a paint cost; desktop only. */
+@media (min-width: 1024px) {
+  :root[data-style="3d"] .world-art,
+  :root[data-style="3d"] .world-flora span {
+    filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.16));
+  }
+  :root[data-style="3d"][data-theme="dark"] .world-art {
+    filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.4));
+  }
 }
 
 /* Idle motion. Durations come from each item (--dur). */
@@ -1224,27 +1228,27 @@ html[data-motion="reduced"] .world {
 .world-fly-back .world-art {
   transform: scaleX(-1);
 }
-.w-wing {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: w-flap 0.7s ease-in-out infinite alternate;
+/* Wing flaps, flame flicker, sun rays and UFO lights repaint their SVG, so
+   they run on desktop only; phones keep the composited drift and parallax. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .w-wing {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: w-flap 0.7s ease-in-out infinite alternate;
+  }
+  .w-flame {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: w-flame 0.18s ease-in-out infinite alternate;
+  }
+  .w-spin {
+    animation: w-spin 60s linear infinite;
+  }
+  .w-blink {
+    animation: w-blink 1.4s steps(2, jump-none) infinite;
+  }
 }
-.w-flame {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: w-flame 0.18s ease-in-out infinite alternate;
-}
-.w-spin {
-  animation: w-spin 60s linear infinite;
-}
-.w-blink {
-  animation: w-blink 1.4s steps(2, jump-none) infinite;
-}
-.w-twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: w-twinkle 3.2s ease-in-out infinite alternate;
-}
+
 @keyframes w-drift {
   from {
     transform: translateX(-28px);
@@ -1311,14 +1315,12 @@ html[data-motion="reduced"] .world {
     opacity: 0.3;
   }
 }
-@keyframes w-twinkle {
+@keyframes w-layer-twinkle {
   from {
-    opacity: 0.25;
-    transform: scale(0.7);
+    opacity: 0.35;
   }
   to {
     opacity: 1;
-    transform: scale(1.1);
   }
 }
 
@@ -1330,6 +1332,22 @@ html[data-motion="reduced"] .world {
   }
   .world-wide {
     display: none;
+  }
+  /* Off-screen pieces (set by SkyWorld) cost nothing and stop animating. */
+  .world [data-off="1"] {
+    display: none;
+  }
+  /* After the opening, the reading column fades the scenery so copy stays clean;
+   the margins keep it at full strength. A fixed mask, toggled once. */
+  @media (min-width: 640px) {
+    .world.is-reading {
+      mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.38) 16%, rgb(0 0 0 / 0.38) 84%, #000);
+    }
+  }
+  @media (max-width: 639.98px) {
+    .world.is-reading .world-item {
+      opacity: calc(var(--o) * 0.5);
+    }
   }
   .world-flora span {
     scale: 0.75;
