@@ -171,6 +171,7 @@ function skills(root: HTMLElement) {
       onUpdate: (self) => {
         // Turns the 3D camera toward the matching skill cluster.
         sceneState.focus = Math.min(n - 1, Math.floor(self.progress * n));
+        sceneState.lesson = self.progress * n;
       },
       onLeaveBack: () => {
         sceneState.focus = -1;

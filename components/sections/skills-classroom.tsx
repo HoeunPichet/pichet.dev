@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { SkillDomain } from "@/content/types";
 import { fillAt } from "@/lib/utilities/palette";
+import { LazyScene } from "@/components/three/lazy-scene";
+import { ClassroomScene } from "@/components/three/classroom-scene";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -49,8 +51,18 @@ export function SkillsClassroom({ domains }: { domains: SkillDomain[] }) {
             <line data-clock-hand x1="32" y1="32" x2="32" y2="13" className="hand" />
             <circle cx="32" cy="32" r="2.6" className="pin" />
           </svg>
-          <Teacher />
-          <Desks />
+          <LazyScene
+            className="classroom-room"
+            camera={{ position: [0, 0, 20], fov: 30 }}
+            fallback={
+              <>
+                <Teacher />
+                <Desks />
+              </>
+            }
+          >
+            <ClassroomScene />
+          </LazyScene>
         </div>
 
         <div data-board className="classroom-board">

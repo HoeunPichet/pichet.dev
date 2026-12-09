@@ -18,6 +18,7 @@ type Props = {
   /** The R3F scene (meshes only; lights come from the canvas). */
   children: ReactNode;
   camera?: { position: [number, number, number]; fov: number };
+  /** Must make the box positioned (relative/absolute): the canvas fills it. */
   className?: string;
 };
 
@@ -60,7 +61,7 @@ export function LazyScene({
   const maxDpr = caps?.tier === "high" ? 1.75 : caps?.tier === "medium" ? 1.5 : 1.25;
 
   return (
-    <div ref={box} className={cn("relative", className)} data-scene={show ? "3d" : "2d"}>
+    <div ref={box} className={className} data-scene={show ? "3d" : "2d"}>
       <div className={cn("transition-opacity duration-700", show && "opacity-0")}>{fallback}</div>
       {show ? (
         <div className="absolute inset-0">

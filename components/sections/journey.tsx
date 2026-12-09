@@ -32,7 +32,7 @@ export function Journey() {
             data-education
           >
             <LazyScene
-              className="w-16 shrink-0 sm:w-24"
+              className="relative w-16 shrink-0 sm:w-24"
               camera={{ position: [0, 0, 7.2], fov: 30 }}
               fallback={<KshrdBadge className="w-full -rotate-3" title="KSHRD emblem" />}
             >

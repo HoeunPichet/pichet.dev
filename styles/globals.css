@@ -980,6 +980,7 @@ html[data-motion="full"] .classroom-tray {
 
 /* Soft spotlit "stage" behind a 3D toy scene (visible once the canvas loads). */
 .toy-stage {
+  position: relative;
   border-radius: 1.75rem;
   background:
     radial-gradient(60% 45% at 50% 88%, rgb(0 0 0 / 0.28), transparent 70%),
@@ -988,4 +989,27 @@ html[data-motion="full"] .classroom-tray {
       color-mix(in oklab, var(--c-lilac) 40%, transparent),
       transparent 75%
     );
+}
+
+/* 3D classroom layer: over the board edges (teacher's pointer, desks in front)
+   but never catching input. Desktop full-motion only, like the 2D props. */
+.classroom-room {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html[data-motion="full"] .classroom-room {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+}
+html[data-motion="full"] .classroom-slate {
+  box-shadow:
+    inset 0 0 0 2px var(--wood-dark),
+    inset 0 0 60px rgb(0 0 0 / 0.25),
+    inset 0 3px 0 12px rgb(255 255 255 / 0.04),
+    0 8px 0 var(--ink),
+    0 34px 50px -18px rgb(0 0 0 / 0.6);
 }
