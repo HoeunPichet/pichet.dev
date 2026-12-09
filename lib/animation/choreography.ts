@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { sceneState } from "./scene-state";
 
 /**
  * Section choreography. Each chapter has its own motion idea; all scroll-linked
@@ -117,6 +118,9 @@ function journey(root: HTMLElement, { isDesktop }: Ctx) {
   });
 }
 
+/** Eraser parked just off the left edge of the board (it is 7rem wide). */
+const ERASER_REST = -150;
+
 function skills(root: HTMLElement) {
   gsap.fromTo(
     q(root, "[data-skill-head] .mask-line > span"),
@@ -128,17 +132,118 @@ function skills(root: HTMLElement) {
       scrollTrigger: { trigger: root, start: "top 80%", end: "top 35%", scrub: SCRUB },
     },
   );
-  gsap.fromTo(
-    q(root, "[data-domain-tab]"),
-    { x: -30, opacity: 0 },
-    {
-      x: 0,
-      opacity: 1,
-      stagger: 0.06,
-      ease,
-      scrollTrigger: { trigger: root, start: "top 60%", end: "top 20%", scrub: SCRUB },
+
+  // The classroom: one lesson per scroll segment. Each lesson is written on
+  // the board (title, underline, summary, items, sticky notes), held, then
+  // wiped by the eraser as the next one starts. All scrubbed, so reversible.
+  const room = root.querySelector<HTMLElement>("[data-classroom]");
+  const board = root.querySelector<HTMLElement>("[data-board] .classroom-slate");
+  if (!room || !board) return;
+  const lessons = q(room, "[data-lesson]");
+  const flags = q(room, "[data-flag-fill]");
+  const eraser = room.querySelector("[data-eraser]");
+  const n = lessons.length;
+  if (n === 0) return;
+
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: room,
+      start: "top 70%",
+      end: "bottom bottom",
+      scrub: 0.6,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        // Turns the 3D camera toward the matching skill cluster.
+        sceneState.focus = Math.min(n - 1, Math.floor(self.progress * n));
+      },
+      onLeaveBack: () => {
+        sceneState.focus = -1;
+      },
     },
-  );
+  });
+
+  gsap.set(eraser, { x: ERASER_REST });
+  lessons.forEach((lesson, i) => {
+    const t = i;
+    const title = lesson.querySelector("[data-chalk-title]");
+    const line = lesson.querySelector("[data-chalk-line]");
+    const summary = lesson.querySelector("[data-chalk-summary]");
+    const items = q(lesson, "[data-chalk-item]");
+    const notes = q(lesson, "[data-note]");
+    const labels = q(lesson, ".lesson-label, .lesson-meta");
+
+    // Explicit start states (staggered fromTo only pre-renders its first target).
+    gsap.set(labels, { opacity: 0 });
+    gsap.set([title, ...items], { clipPath: "inset(-10% 100% -10% 0)" });
+    gsap.set(line, { strokeDashoffset: 1, opacity: 0 });
+    gsap.set(summary, { opacity: 0, y: 12 });
+    gsap.set(notes, { opacity: 0, scale: 0.5, y: -20 });
+
+    if (i > 0) tl.set(lesson, { opacity: 1 }, t);
+    tl.to(labels, { opacity: 1, duration: 0.08 }, t + 0.02);
+    tl.to(
+      title,
+      { clipPath: "inset(-10% 0% -10% 0)", duration: 0.16, ease: "power1.inOut" },
+      t + 0.04,
+    );
+    tl.to(line, { strokeDashoffset: 0, opacity: 1, duration: 0.1 }, t + 0.18);
+    tl.to(summary, { opacity: 1, y: 0, duration: 0.1 }, t + 0.2);
+    tl.to(
+      items,
+      {
+        clipPath: "inset(-10% 0% -10% 0)",
+        duration: 0.08,
+        stagger: Math.min(0.035, 0.24 / Math.max(1, items.length)),
+      },
+      t + 0.28,
+    );
+    tl.to(
+      notes,
+      {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.1,
+        ease: "back.out(2.2)",
+        stagger: Math.min(0.04, 0.2 / Math.max(1, notes.length)),
+      },
+      t + 0.34,
+    );
+    if (flags[i]) tl.fromTo(flags[i], { scaleY: 0 }, { scaleY: 1, duration: 0.12 }, t);
+    tl.to(room.querySelector("[data-clock-hand]"), { rotation: (i + 1) * 60, duration: 0.3 }, t);
+    tl.to(room.querySelector("[data-clock-hour]"), { rotation: (i + 1) * 5, duration: 0.3 }, t);
+    tl.to(
+      room.querySelector("[data-teacher-arm]"),
+      { rotation: i % 2 === 0 ? -6 : 8, duration: 0.25, ease: "power1.inOut" },
+      t + 0.04,
+    );
+    tl.to(
+      room.querySelector("[data-teacher]"),
+      { y: i % 2 === 0 ? -6 : 0, duration: 0.25, ease: "power1.inOut" },
+      t + 0.04,
+    );
+    tl.to(room.querySelector("[data-desks]"), { x: (i - (n - 1) / 2) * -6, duration: 0.3 }, t);
+
+    if (i < n - 1) {
+      // Eraser sweep: wipes this lesson from left to right.
+      tl.set(eraser, { x: -90 }, t + 0.77);
+      tl.to(
+        eraser,
+        { x: () => board.clientWidth - 20, duration: 0.2, ease: "power1.inOut" },
+        t + 0.78,
+      );
+      tl.set(eraser, { x: ERASER_REST }, t + 0.99);
+      tl.fromTo(
+        lesson,
+        { clipPath: "inset(0 0 0 0%)" },
+        { clipPath: "inset(0 0 0 100%)", duration: 0.2, ease: "power1.inOut" },
+        t + 0.78,
+      );
+    }
+  });
+  // Hold the final lesson before the chapter moves on.
+  tl.to({}, { duration: 0.01 }, n - 0.01);
 }
 
 function work(root: HTMLElement, { isDesktop }: Ctx) {

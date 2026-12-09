@@ -126,17 +126,39 @@ test.describe("home", () => {
       .toBeGreaterThan(0.95);
   });
 
-  test("skills tabs are keyboard operable", async ({ page }) => {
+  test("skills classroom lists every lesson as readable text", async ({ page }) => {
     await setPrefs(page, { motion: "reduced" });
     await page.goto("/#skills");
-    const first = page.getByRole("tab", { name: /Frontend/ });
-    await first.focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("tab", { name: /Backend/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    const lessons = page.locator("#skills article");
+    await expect(lessons).toHaveCount(6);
+    await expect(
+      page.locator("#skills").getByRole("heading", { level: 3, name: "Backend" }),
+    ).toBeVisible();
+    await expect(lessons.nth(1)).toContainText("Spring Boot");
+    await expect(page.getByRole("tab")).toHaveCount(0);
+  });
+
+  test("skills classroom writes lessons on scroll and reverses", async ({ page }) => {
+    await setPrefs(page, {});
+    await page.goto("/");
+    const room = page.locator("[data-classroom]");
+    const second = page.locator("#skills article").nth(1);
+    const opacity = () => second.evaluate((el) => Number(getComputedStyle(el).opacity));
+    // Scroll to the middle of lesson 2.
+    await room.evaluate((el) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const span = (el as HTMLElement).offsetHeight - window.innerHeight;
+      window.scrollTo(0, top - window.innerHeight * 0.3 + span * (1.5 / 6));
+    });
+    await expect.poll(opacity, { timeout: 8000 }).toBeGreaterThan(0.95);
+    // And back before the classroom: lesson 2 is hidden again.
+    await room.evaluate((el) =>
+      window.scrollTo(
+        0,
+        el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 1.5,
+      ),
     );
-    await expect(page.getByRole("tabpanel")).toContainText("Spring Boot");
+    await expect.poll(opacity, { timeout: 8000 }).toBeLessThan(0.05);
   });
 
   test("works without WebGL", async ({ page }) => {

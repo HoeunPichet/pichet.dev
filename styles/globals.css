@@ -502,3 +502,379 @@ html[data-intro="play"][data-motion="full"] .opening {
     visibility: hidden;
   }
 }
+
+/* ------------------------------------------------------------------------ */
+/* Skills classroom. Default (reduced motion / no JS): one static chalkboard  */
+/* per lesson. Full motion: a pinned classroom where scroll writes, erases   */
+/* and rewrites a single board (see choreography.ts `skills`).               */
+/* ------------------------------------------------------------------------ */
+.classroom {
+  --chalk: #f6f3e8;
+  --chalk-dim: #cfe0d6;
+  --board: #24493b;
+  --board-2: #2c5646;
+  --wood: #a86f45;
+  --wood-dark: #7a4c2c;
+}
+.classroom-props,
+.classroom-eraser,
+.classroom-tray {
+  display: none;
+}
+.classroom-slate {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .classroom-slate {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lesson {
+  position: relative;
+  color: var(--chalk);
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.06), transparent 60%),
+    radial-gradient(80% 60% at 85% 90%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(160deg, var(--board-2), var(--board));
+  border: 10px solid var(--wood);
+  outline: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 0 0 2px var(--wood-dark),
+    6px 6px 0 var(--ink);
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+}
+.lesson-meta {
+  font-family: var(--font-code);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+}
+.lesson-title {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.05;
+  font-weight: 600;
+  text-shadow: 0 0 1px rgb(255 255 255 / 0.5);
+}
+.lesson-underline {
+  display: block;
+  width: 100%;
+  height: 0.35em;
+  overflow: visible;
+}
+.lesson-underline path {
+  fill: none;
+  stroke: var(--c-sun);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.lesson-summary {
+  margin-top: 0.9rem;
+  max-width: 44ch;
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--chalk);
+}
+.lesson-body {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+}
+@media (min-width: 640px) {
+  .lesson-body {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+.lesson-label {
+  font-family: var(--font-code);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+  margin-bottom: 0.7rem;
+}
+.lesson-applied {
+  display: grid;
+  gap: 0.45rem;
+}
+.lesson-applied li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  line-height: 1.25;
+}
+.lesson-applied svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--c-mint);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.lesson-notes li {
+  position: relative;
+  padding: 0.55rem 0.8rem 0.6rem;
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1c1a33;
+  background: var(--fill, var(--c-sun));
+  border: 2px solid var(--ink);
+  border-radius: 0.3rem;
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.45);
+  rotate: var(--tilt, 0deg);
+}
+.lesson-notes li::before {
+  /* tape */
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 2.2rem;
+  height: 0.8rem;
+  translate: -50% 0;
+  rotate: 4deg;
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(0 0 0 / 0.2);
+}
+
+/* ---- Full motion: the pinned classroom ---- */
+html[data-motion="full"] .classroom {
+  position: relative;
+  height: calc(var(--lessons) * 95svh + 100svh);
+}
+html[data-motion="full"] .classroom-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--nav-h) + 0.5rem);
+  padding-bottom: 1rem;
+}
+html[data-motion="full"] .classroom-props {
+  display: block;
+}
+html[data-motion="full"] .classroom-board {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 2.6rem;
+}
+html[data-motion="full"] .classroom-slate {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.07), transparent 60%),
+    radial-gradient(80% 60% at 85% 90%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(160deg, var(--board-2), var(--board));
+  border: 12px solid var(--wood);
+  outline: 2px solid var(--ink);
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 0 0 0 2px var(--wood-dark),
+    inset 0 0 60px rgb(0 0 0 / 0.25),
+    8px 8px 0 var(--ink);
+}
+html[data-motion="full"] .lesson {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+html[data-motion="full"] .lesson + .lesson {
+  opacity: 0; /* the timeline brings each later lesson in */
+}
+html[data-motion="full"] .classroom-eraser {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7rem;
+  transform: translateX(-150px); /* parked; GSAP moves it */
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12) 40%, transparent);
+}
+html[data-motion="full"] .classroom-eraser span {
+  position: absolute;
+  top: 50%;
+  left: 1.5rem;
+  width: 4rem;
+  height: 2.2rem;
+  translate: 0 -50%;
+  rotate: -8deg;
+  background: linear-gradient(var(--wood) 0 55%, #4a4f63 55%);
+  border: 2px solid var(--ink);
+  border-radius: 0.4rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-motion="full"] .classroom-tray {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  height: 0.9rem;
+  margin-inline: 2rem;
+  padding-inline: 1.5rem;
+  background: var(--wood);
+  border: 2px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 0.6rem 0.6rem;
+}
+.classroom-tray i {
+  display: block;
+  width: 2rem;
+  height: 0.45rem;
+  margin-bottom: 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.2rem;
+}
+.classroom-tray b {
+  margin-left: auto;
+  width: 3rem;
+  height: 0.9rem;
+  margin-bottom: 0.7rem;
+  background: linear-gradient(var(--wood-dark) 0 50%, #4a4f63 50%);
+  border: 1.5px solid var(--ink);
+  border-radius: 0.25rem;
+}
+.classroom-bunting {
+  position: absolute;
+  top: calc(var(--nav-h) + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 0.35rem;
+  padding-top: 0.4rem;
+  border-top: 2px solid var(--line-strong);
+}
+.classroom-bunting li {
+  position: relative;
+  width: 1.6rem;
+  height: 1.8rem;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--line-strong);
+}
+.classroom-bunting li span {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.classroom-clock {
+  position: absolute;
+  top: calc(var(--nav-h) + 0.1rem);
+  right: 0;
+  width: 2.8rem;
+  height: 2.8rem;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.classroom-clock circle:first-child {
+  fill: #fdfbf3;
+  stroke-width: 3;
+}
+.classroom-clock .hand {
+  stroke-width: 3;
+  transform-origin: 32px 32px;
+}
+.classroom-clock .pin {
+  fill: var(--c-coral);
+}
+.classroom-teacher,
+.classroom-desks {
+  display: none;
+}
+.classroom-teacher .ink,
+.classroom-desks .ink {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lesson-title [data-chalk-title] {
+  will-change: clip-path;
+}
+
+/* Phones: tighter board type so a whole lesson fits the pinned stage. */
+@media (max-width: 639.98px) {
+  html[data-motion="full"] .lesson-title {
+    font-size: var(--step-2);
+  }
+  html[data-motion="full"] .lesson-summary {
+    font-size: var(--step-0);
+  }
+  html[data-motion="full"] .lesson-body {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  html[data-motion="full"] .lesson-applied {
+    gap: 0.2rem;
+  }
+  html[data-motion="full"] .lesson-applied li {
+    font-size: 0.95rem;
+  }
+  html[data-motion="full"] .classroom-slate {
+    border-width: 8px;
+  }
+}
+
+/* Desktop: the teacher stands beside the board, students sit in front. */
+@media (min-width: 1024px) {
+  html[data-motion="full"] .classroom-board {
+    margin-left: 11rem;
+    margin-bottom: 7.5rem;
+  }
+  html[data-motion="full"] .classroom-teacher {
+    display: block;
+    position: absolute;
+    left: -0.5rem;
+    bottom: 6.5rem;
+    width: 12rem;
+    z-index: 2;
+  }
+  html[data-motion="full"] .classroom-desks {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    position: absolute;
+    left: 11rem;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+  }
+  .classroom-desks svg {
+    width: clamp(7rem, 10vw, 9.5rem);
+  }
+}
