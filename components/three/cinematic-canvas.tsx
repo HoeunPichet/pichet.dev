@@ -19,7 +19,7 @@ type Props = {
 const dprFor: Record<QualityTier, [number, number]> = {
   high: [1, 1.75],
   medium: [1, 1.5],
-  low: [0.75, 1.25],
+  low: [0.75, 1],
 };
 
 /**
@@ -39,7 +39,12 @@ export default function CinematicCanvas({ tier, theme, style, animate, onContext
   }, [theme, style, animate, dpr]);
 
   useEffect(() => {
+    // Phones and weak devices draw the background scene at half rate, which
+    // halves its GPU cost; scrolling and the page itself stay at full rate.
+    const stride = tier === "low" ? 2 : 1;
+    let n = 0;
     const tick = (time: number) => {
+      if (stride > 1 && n++ % stride !== 0) return;
       if (!animate) {
         // Static composition: render a couple of frames after a change, then idle.
         if (!dirty.current) return;
@@ -54,7 +59,7 @@ export default function CinematicCanvas({ tier, theme, style, animate, onContext
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
-  }, [animate]);
+  }, [animate, tier]);
 
   return (
     <Canvas

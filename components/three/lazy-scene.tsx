@@ -61,8 +61,10 @@ export function LazyScene({
   }, [caps?.webgl]);
 
   const animate = motion === "full" && visible;
-  // The 2D style always shows the flat drawings.
-  const show = style === "3d" && Boolean(caps?.webgl) && near;
+  // The 2D style always shows the flat drawings. Phones and weak devices do
+  // too: each extra WebGL canvas costs a context, shader compiles and GPU
+  // time on top of the main stage, which made scrolling stutter there.
+  const show = style === "3d" && Boolean(caps?.webgl) && caps?.tier !== "low" && near;
   const maxDpr = caps?.tier === "high" ? 1.75 : caps?.tier === "medium" ? 1.5 : 1.25;
 
   return (

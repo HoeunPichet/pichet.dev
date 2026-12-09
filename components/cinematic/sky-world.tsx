@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { sceneState } from "@/lib/animation/scene-state";
 import { smoothstep } from "@/lib/animation/easing";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
+import { cn } from "@/lib/utilities/cn";
 import {
   Airplane,
   Balloon,
@@ -259,39 +260,96 @@ export function SkyWorld() {
   const [motion] = useMotionPreference();
   const ref = useRef<HTMLDivElement>(null);
 
+  // Writes transforms straight onto each piece (no inherited CSS variable, so
+  // no style recalculation of the whole tree per frame), and hides pieces that
+  // are off screen so they cost nothing and their idle animations stop.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (motion !== "full") {
-      el.style.setProperty("--p", "0");
-      el.style.opacity = "";
-      return;
-    }
-    let lastP = -1;
-    let lastO = "";
+    const root = document.documentElement;
+    const q = <T extends HTMLElement>(sel: string) => el.querySelector<T>(sel);
+    const sky = q(".world-sky");
+    const stars = q(".world-stars-near");
+    const starsFar = q(".world-stars-far");
+    const ground = q(".world-ground");
+    const pieces = ITEMS.map((it) => ({
+      it,
+      node: q(`.world-${it.key}`),
+      shown: false,
+    }));
+    const full = motion === "full";
+    let lastKey = "";
+    let vh = window.innerHeight;
+    const onResize = () => {
+      vh = window.innerHeight;
+      lastKey = "";
+    };
+    window.addEventListener("resize", onResize);
+
+    const setShown = (node: HTMLElement | null, on: boolean) => {
+      if (node) node.dataset.off = on ? "" : "1";
+    };
+
     const update = () => {
-      const p = sceneState.progress;
-      if (Math.abs(p - lastP) > 0.00005) {
-        lastP = p;
-        el.style.setProperty("--p", p.toFixed(5));
+      const p = full ? sceneState.progress : 0;
+      const dark = root.dataset.theme === "dark";
+      const key = `${p.toFixed(4)}|${dark}|${vh}`;
+      if (key === lastKey) return;
+      lastKey = key;
+
+      for (const piece of pieces) {
+        const { it, node } = piece;
+        if (!node) continue;
+        const dy = (p - it.at) * it.s * vh;
+        const top = (it.y / 100) * vh + dy;
+        const on = top < vh + 40 && top > -(it.w * 1.1 + 60);
+        if (on !== piece.shown) {
+          piece.shown = on;
+          setShown(node, on);
+        }
+        if (on)
+          node.style.transform = `translate3d(0,${dy.toFixed(1)}px,0) rotate(${it.rot ?? 0}deg)`;
       }
+      if (ground) {
+        const gy = p * 5 * vh;
+        setShown(ground, gy < vh * 0.4);
+        ground.style.transform = `translate3d(0,${gy.toFixed(1)}px,0)`;
+      }
+      const starO = dark
+        ? Math.max(0.45, Math.min(0.95, (p - 0.4) * 3))
+        : Math.min(0.9, Math.max(0, (p - 0.5) * 4));
+      for (const [layer, k] of [
+        [stars, 0.12],
+        [starsFar, 0.05],
+      ] as const) {
+        if (!layer) continue;
+        layer.style.opacity = starO.toFixed(3);
+        layer.style.transform = `translate3d(0,${(p * k * vh).toFixed(1)}px,0)`;
+        setShown(layer, starO > 0.01);
+      }
+      if (sky) sky.style.opacity = dark ? "1" : (1 - p * 0.6).toFixed(3);
+      // After the opening, fade the scenery behind the reading column.
+      el.classList.toggle("is-reading", p > 0.04);
       // Calm behind the reading-heavy middle chapters, like the main stage.
-      const pos = sceneState.position;
-      const o = (1 - 0.35 * smoothstep(0.4, 1.2, pos) + 0.2 * smoothstep(8.5, 9.2, pos)).toFixed(3);
-      if (o !== lastO) {
-        lastO = o;
-        el.style.opacity = o;
-      }
+      const pos = full ? sceneState.position : 0;
+      el.style.opacity = (
+        1 -
+        0.35 * smoothstep(0.4, 1.2, pos) +
+        0.2 * smoothstep(8.5, 9.2, pos)
+      ).toFixed(3);
     };
     update();
     gsap.ticker.add(update);
-    return () => gsap.ticker.remove(update);
+    return () => {
+      gsap.ticker.remove(update);
+      window.removeEventListener("resize", onResize);
+    };
   }, [motion]);
 
   return (
     <div ref={ref} aria-hidden className="world" data-testid="world">
       <div className="world-sky" />
-      <div className="world-stars">
+      <div className="world-stars world-stars-near">
         <Stars count={70} seed={3} />
       </div>
       <div className="world-stars world-stars-far">
@@ -300,16 +358,14 @@ export function SkyWorld() {
       {ITEMS.map((it) => (
         <div
           key={it.key}
-          className={`world-item world-${it.key}${it.phone === false ? "world-wide" : ""}`}
+          className={cn("world-item", `world-${it.key}`, it.phone === false && "world-wide")}
+          data-off="1"
           style={
             {
               left: `${it.x}%`,
               top: `${it.y}%`,
               width: `${it.w}px`,
-              "--at": it.at,
-              "--s": it.s,
               "--o": it.o ?? 0.92,
-              "--rot": `${it.rot ?? 0}deg`,
               "--dur": `${it.dur ?? 20}s`,
             } as CSSProperties
           }
