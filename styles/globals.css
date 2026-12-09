@@ -1,0 +1,914 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant motion-full (&:where([data-motion="full"], [data-motion="full"] *));
+@custom-variant motion-reduced (&:where([data-motion="reduced"], [data-motion="reduced"] *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-ink: var(--ink);
+  --color-sun: var(--sun);
+  --color-coral: var(--coral);
+  --color-mint: var(--mint);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --text-step--1: var(--step--1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+  --text-step-5: var(--step-5);
+  --text-step-6: var(--step-6);
+  --ease-cinematic: var(--ease-cinematic);
+  --ease-out-expo: var(--ease-out-expo);
+  --ease-pop: var(--ease-pop);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--nav-h);
+  }
+  html[data-motion="reduced"] {
+    scroll-behavior: auto;
+  }
+  body {
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    min-height: 100svh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 0.4s var(--ease-cinematic),
+      color 0.4s var(--ease-cinematic);
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  /* Technical metadata: small mono labels used across every chapter. */
+  .meta {
+    font-family: var(--font-code);
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  /* Act label: a small sticker tag, like a clapperboard slate. */
+  .act-label {
+    font-family: var(--font-code);
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #1c1a33;
+    background: var(--act, var(--c-sun));
+    border: var(--stroke) solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 0.35em 0.95em;
+    display: inline-flex;
+    gap: 0.7em;
+    align-items: center;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition:
+      background-size 0.5s var(--ease-out-expo),
+      color 0.2s;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Buttons: chunky stickers that lift on hover and squash on press. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 3rem;
+    padding: 0 1.4rem;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--fg);
+    background: var(--surface);
+    border: var(--stroke) solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition:
+      transform 0.35s var(--ease-pop),
+      box-shadow 0.35s var(--ease-pop),
+      background-color 0.25s;
+  }
+  :root[data-theme="dark"] .btn {
+    border-color: var(--line-strong);
+  }
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .btn:active {
+    transform: translate(3px, 3px) scale(0.98, 0.96);
+    box-shadow: 1px 1px 0 var(--ink);
+    transition-duration: 0.08s;
+  }
+  .btn-primary,
+  :root[data-theme="dark"] .btn-primary {
+    background: var(--c-sun);
+    color: #1c1a33;
+    border-color: var(--ink);
+  }
+  .btn-primary:hover {
+    background: var(--c-mint);
+  }
+
+  /* Sticker card: flat fill, ink outline, hard offset shadow. */
+  .sticker {
+    background: var(--surface);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  :root[data-theme="dark"] .sticker {
+    border-color: var(--line-strong);
+  }
+  /* Coloured sticker: pastel fill, always ink text for contrast. */
+  .sticker-fill {
+    background: var(--fill, var(--c-sky));
+    color: #1c1a33;
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .sticker-fill .text-muted {
+    color: #3a3752;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.3em 0.85em;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: #1c1a33;
+    background: var(--chip, var(--c-sky));
+    border: var(--stroke) solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Number badge: a round sticker dot. */
+  .badge {
+    display: inline-grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    color: #1c1a33;
+    background: var(--fill, var(--c-sun));
+    border: var(--stroke) solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  /* Speech bubble with a tail. */
+  .speech {
+    position: relative;
+    display: inline-block;
+    padding: 0.45em 1em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: #1c1a33;
+    background: #fffaf0;
+    border: var(--stroke) solid var(--ink);
+    border-radius: 1.1rem;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .speech::after {
+    content: "";
+    position: absolute;
+    left: 1.4rem;
+    bottom: -0.62rem;
+    width: 1rem;
+    height: 1rem;
+    background: #fffaf0;
+    border-right: var(--stroke) solid var(--ink);
+    border-bottom: var(--stroke) solid var(--ink);
+    transform: rotate(45deg) skew(8deg, 8deg);
+  }
+
+  /* Marker swash under a word. */
+  .swash {
+    position: relative;
+    z-index: 0;
+    white-space: nowrap;
+  }
+  .swash::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -0.08em;
+    right: -0.08em;
+    bottom: 0.04em;
+    height: 0.32em;
+    border-radius: 999px;
+    background: var(--swash, var(--c-coral));
+    transform-origin: left center;
+    transform: rotate(-1.5deg) scaleX(var(--swash-x, 1));
+    opacity: 0.85;
+  }
+
+  /* Outlined display word with a hard offset echo. */
+  .outline-word {
+    color: var(--accent);
+    text-shadow: 0.05em 0.05em 0 var(--accent-2);
+  }
+
+  /* Masked reveal wrapper: children slide within a clipped line box. */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .mask-line > span {
+    display: block;
+    will-change: transform;
+  }
+
+  /* Content column: full-bleed sections, but text and cards stay inside a
+     centred column of at most --content-max. Padding (not max-width) keeps
+     backgrounds and scroll tracks full width. */
+  .section-pad {
+    padding-inline: max(var(--gutter), (100% - var(--content-max)) / 2);
+  }
+  /* Leave room for the chapter rail on wide screens. */
+  @media (min-width: 1280px) {
+    .section-pad {
+      padding-right: max(calc(var(--gutter) + 3.5rem), (100% - var(--content-max)) / 2);
+    }
+  }
+
+  /* Film grain: a static SVG noise layer. No animation, so no motion cost. */
+  .grain {
+    display: none;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0.045;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  :root[data-theme="light"] .grain {
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+  }
+  /* Grain only where compositing a full-screen blend layer is cheap enough. */
+  @media (min-width: 1024px) and (pointer: fine) {
+    .grain {
+      display: block;
+    }
+  }
+
+  .vignette {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 60%, var(--bg) 100%);
+    opacity: 0.7;
+  }
+}
+
+/* Reduced motion: no smooth-scroll hijack, no transitions beyond colour. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+/* ACT 00 — opening sequence (CSS-driven, fail-open) */
+.opening {
+  display: none;
+}
+html[data-intro="play"][data-motion="full"] .opening {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  animation: opening-exit 1s var(--ease-cinematic) 1.7s both;
+}
+.opening__light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(9rem, 26vmin, 15rem);
+  height: clamp(9rem, 26vmin, 15rem);
+  translate: -50% -62%;
+  border-radius: 999px;
+  background: var(--c-sun);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: opening-light 1.1s var(--ease-out-expo) both;
+}
+.opening__mark {
+  width: clamp(4rem, 9vw, 6rem);
+  position: relative;
+  color: #1c1a33;
+  margin-top: -1rem;
+}
+.opening__mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: opening-draw 0.9s var(--ease-cinematic) both;
+}
+.opening__mark path:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.opening__mark path:nth-child(3) {
+  animation-delay: 0.22s;
+}
+.opening__mark path:nth-child(4) {
+  animation-delay: 0.34s;
+}
+.opening__word {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  margin-right: -0.18em;
+  margin-top: 2.2rem;
+  animation: opening-word 0.9s var(--ease-pop) 0.55s both;
+}
+.opening__sub {
+  position: relative;
+  font-family: var(--font-code);
+  font-size: var(--step--1);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  animation: opening-word 1s var(--ease-out-expo) 0.7s both;
+}
+.opening__skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 2rem;
+  padding: 0.5rem 0;
+}
+@keyframes opening-light {
+  from {
+    opacity: 0;
+    scale: 0.2;
+    rotate: -20deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes opening-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes opening-word {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+/* Classic cartoon iris-out. */
+@keyframes opening-exit {
+  0% {
+    clip-path: circle(110vmax at 50% 45%);
+  }
+  100% {
+    clip-path: circle(0 at 50% 45%);
+    visibility: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Skills classroom. Default (reduced motion / no JS): one static chalkboard  */
+/* per lesson. Full motion: a pinned classroom where scroll writes, erases   */
+/* and rewrites a single board (see choreography.ts `skills`).               */
+/* ------------------------------------------------------------------------ */
+.classroom {
+  --chalk: #f6f3e8;
+  --chalk-dim: #cfe0d6;
+  --board: #24493b;
+  --board-2: #2c5646;
+  --wood: #a86f45;
+  --wood-dark: #7a4c2c;
+}
+.classroom-props,
+.classroom-eraser,
+.classroom-tray {
+  display: none;
+}
+.classroom-slate {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .classroom-slate {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lesson {
+  position: relative;
+  color: var(--chalk);
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.06), transparent 60%),
+    radial-gradient(80% 60% at 85% 90%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(160deg, var(--board-2), var(--board));
+  border: 10px solid var(--wood);
+  outline: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 0 0 2px var(--wood-dark),
+    6px 6px 0 var(--ink);
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+}
+.lesson-meta {
+  font-family: var(--font-code);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+}
+.lesson-title {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.05;
+  font-weight: 600;
+  text-shadow: 0 0 1px rgb(255 255 255 / 0.5);
+}
+.lesson-underline {
+  display: block;
+  width: 100%;
+  height: 0.35em;
+  overflow: visible;
+}
+.lesson-underline path {
+  fill: none;
+  stroke: var(--c-sun);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.lesson-summary {
+  margin-top: 0.9rem;
+  max-width: 44ch;
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--chalk);
+}
+.lesson-body {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+}
+@media (min-width: 640px) {
+  .lesson-body {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+.lesson-label {
+  font-family: var(--font-code);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+  margin-bottom: 0.7rem;
+}
+.lesson-applied {
+  display: grid;
+  gap: 0.45rem;
+}
+.lesson-applied li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  line-height: 1.25;
+}
+.lesson-applied svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--c-mint);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.lesson-notes li {
+  position: relative;
+  padding: 0.55rem 0.8rem 0.6rem;
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1c1a33;
+  background: var(--fill, var(--c-sun));
+  border: 2px solid var(--ink);
+  border-radius: 0.3rem;
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.45);
+  rotate: var(--tilt, 0deg);
+}
+.lesson-notes li::before {
+  /* tape */
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 2.2rem;
+  height: 0.8rem;
+  translate: -50% 0;
+  rotate: 4deg;
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(0 0 0 / 0.2);
+}
+
+/* ---- Full motion: the pinned classroom ---- */
+html[data-motion="full"] .classroom {
+  position: relative;
+  height: calc(var(--lessons) * 95svh + 100svh);
+}
+html[data-motion="full"] .classroom-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--nav-h) + 0.5rem);
+  padding-bottom: 1rem;
+}
+html[data-motion="full"] .classroom-props {
+  display: block;
+}
+html[data-motion="full"] .classroom-board {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 2.6rem;
+}
+html[data-motion="full"] .classroom-slate {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.07), transparent 60%),
+    radial-gradient(80% 60% at 85% 90%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(160deg, var(--board-2), var(--board));
+  border: 12px solid var(--wood);
+  outline: 2px solid var(--ink);
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 0 0 0 2px var(--wood-dark),
+    inset 0 0 60px rgb(0 0 0 / 0.25),
+    8px 8px 0 var(--ink);
+}
+html[data-motion="full"] .lesson {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+html[data-motion="full"] .lesson + .lesson {
+  opacity: 0; /* the timeline brings each later lesson in */
+}
+html[data-motion="full"] .classroom-eraser {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7rem;
+  transform: translateX(-150px); /* parked; GSAP moves it */
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12) 40%, transparent);
+}
+html[data-motion="full"] .classroom-eraser span {
+  position: absolute;
+  top: 50%;
+  left: 1.5rem;
+  width: 4rem;
+  height: 2.2rem;
+  translate: 0 -50%;
+  rotate: -8deg;
+  background: linear-gradient(var(--wood) 0 55%, #4a4f63 55%);
+  border: 2px solid var(--ink);
+  border-radius: 0.4rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-motion="full"] .classroom-tray {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  height: 0.9rem;
+  margin-inline: 2rem;
+  padding-inline: 1.5rem;
+  background: var(--wood);
+  border: 2px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 0.6rem 0.6rem;
+}
+.classroom-tray i {
+  display: block;
+  width: 2rem;
+  height: 0.45rem;
+  margin-bottom: 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.2rem;
+}
+.classroom-tray b {
+  margin-left: auto;
+  width: 3rem;
+  height: 0.9rem;
+  margin-bottom: 0.7rem;
+  background: linear-gradient(var(--wood-dark) 0 50%, #4a4f63 50%);
+  border: 1.5px solid var(--ink);
+  border-radius: 0.25rem;
+}
+.classroom-bunting {
+  position: absolute;
+  top: calc(var(--nav-h) + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 0.35rem;
+  padding-top: 0.4rem;
+  border-top: 2px solid var(--line-strong);
+}
+.classroom-bunting li {
+  position: relative;
+  width: 1.6rem;
+  height: 1.8rem;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--line-strong);
+}
+.classroom-bunting li span {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.classroom-clock {
+  position: absolute;
+  top: calc(var(--nav-h) + 0.1rem);
+  right: 0;
+  width: 2.8rem;
+  height: 2.8rem;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.classroom-clock circle:first-child {
+  fill: #fdfbf3;
+  stroke-width: 3;
+}
+.classroom-clock .hand {
+  stroke-width: 3;
+  transform-origin: 32px 32px;
+}
+.classroom-clock .pin {
+  fill: var(--c-coral);
+}
+.classroom-teacher,
+.classroom-desks {
+  display: none;
+}
+.classroom-teacher .ink,
+.classroom-desks .ink {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lesson-title [data-chalk-title] {
+  will-change: clip-path;
+}
+
+/* Phones: tighter board type so a whole lesson fits the pinned stage. */
+@media (max-width: 639.98px) {
+  html[data-motion="full"] .lesson-title {
+    font-size: var(--step-2);
+  }
+  html[data-motion="full"] .lesson-summary {
+    font-size: var(--step-0);
+  }
+  html[data-motion="full"] .lesson-body {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  html[data-motion="full"] .lesson-applied {
+    gap: 0.2rem;
+  }
+  html[data-motion="full"] .lesson-applied li {
+    font-size: 0.95rem;
+  }
+  html[data-motion="full"] .classroom-slate {
+    border-width: 8px;
+  }
+}
+
+/* Desktop: the teacher stands beside the board, students sit in front. */
+@media (min-width: 1024px) {
+  html[data-motion="full"] .classroom-board {
+    margin-left: 11rem;
+    margin-bottom: 7.5rem;
+  }
+  html[data-motion="full"] .classroom-teacher {
+    display: block;
+    position: absolute;
+    left: -0.5rem;
+    bottom: 6.5rem;
+    width: 12rem;
+    z-index: 2;
+  }
+  html[data-motion="full"] .classroom-desks {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    position: absolute;
+    left: 11rem;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+  }
+  .classroom-desks svg {
+    width: clamp(7rem, 10vw, 9.5rem);
+  }
+}
+
+/* Cartoon portrait: a slow breath and an occasional blink. Both end at the
+   resting pose, which is what reduced motion shows. */
+.portrait .portrait-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: portrait-blink 6s infinite;
+}
+.portrait .portrait-body,
+.portrait .portrait-head {
+  animation: portrait-breath 5s ease-in-out infinite;
+}
+.portrait .portrait-head {
+  animation-delay: -0.4s;
+}
+@keyframes portrait-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes portrait-breath {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -2px;
+  }
+}
