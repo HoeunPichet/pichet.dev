@@ -8,6 +8,7 @@ import { smoothstep } from "@/lib/animation/easing";
 import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
 import { useTheme } from "@/hooks/use-theme";
+import { useVisualStyle } from "@/hooks/use-visual-style";
 import { StaticBackdrop } from "./static-backdrop";
 
 const CinematicCanvas = dynamic(() => import("@/components/three/cinematic-canvas"), {
@@ -23,6 +24,7 @@ export function CinematicStage() {
   const caps = useDeviceCapabilities();
   const [motion] = useMotionPreference();
   const [theme] = useTheme();
+  const [style] = useVisualStyle();
   const [ready, setReady] = useState(false);
   const [lost, setLost] = useState(false);
 
@@ -98,6 +100,7 @@ export function CinematicStage() {
           <CinematicCanvas
             tier={caps.tier}
             theme={theme}
+            style={style}
             animate={motion === "full"}
             onContextLost={() => setLost(true)}
           />

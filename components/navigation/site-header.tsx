@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { navItems } from "@/content/chapters";
 import { Wordmark } from "@/components/ui/monogram";
-import { MotionToggle, ThemeToggle } from "./preference-controls";
+import { MotionToggle, StyleToggle, ThemeToggle } from "./preference-controls";
 
 /**
  * Minimal cinematic navigation. Every link is a plain anchor to a chapter on
@@ -68,6 +68,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <MotionToggle />
+          <StyleToggle />
           <ThemeToggle />
           <button
             ref={buttonRef}

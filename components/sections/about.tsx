@@ -1,6 +1,8 @@
 import { profile } from "@/content/profile";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
 import { Portrait } from "@/components/ui/portrait";
+import { LazyScene } from "@/components/three/lazy-scene";
+import { AvatarScene } from "@/components/three/avatar-scene";
 
 /** Each word is its own span so the paragraph can light up as you read. */
 function LitText({ text }: { text: string }) {
@@ -46,7 +48,13 @@ export function About() {
         </div>
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="w-44 sm:w-52 lg:col-span-3 lg:w-full lg:max-w-60" data-depth="0.9">
-            <Portrait className="-rotate-2" />
+            <LazyScene
+              className="toy-stage"
+              camera={{ position: [0, 0.15, 9], fov: 30 }}
+              fallback={<Portrait className="-rotate-2" />}
+            >
+              <AvatarScene />
+            </LazyScene>
           </div>
           <p className="text-muted max-w-[56ch] lg:col-span-5" data-depth="0.6">
             {second}

@@ -11,6 +11,7 @@ import { EngineeringCore } from "./engineering-core";
 type Props = {
   tier: QualityTier;
   theme: "dark" | "light";
+  style: "2d" | "3d";
   animate: boolean;
   onContextLost: () => void;
 };
@@ -27,7 +28,7 @@ const dprFor: Record<QualityTier, [number, number]> = {
  * ScrollTrigger). In reduced-motion mode it only renders when the scroll
  * position or the theme changes.
  */
-export default function CinematicCanvas({ tier, theme, animate, onContextLost }: Props) {
+export default function CinematicCanvas({ tier, theme, style, animate, onContextLost }: Props) {
   const [dpr, setDpr] = useState(dprFor[tier][1]);
   const lastPosition = useRef(0); // frames rendered since the last change (reduced mode)
   const dirty = useRef(true);
@@ -35,7 +36,7 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
   useEffect(() => {
     dirty.current = true;
     lastPosition.current = 0;
-  }, [theme, animate, dpr]);
+  }, [theme, style, animate, dpr]);
 
   useEffect(() => {
     const tick = (time: number) => {
@@ -86,7 +87,7 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
           setDpr((d) => Math.max(dprFor[tier][0], d - 0.25));
         }}
       />
-      <EngineeringCore count={instanceCount[tier]} theme={theme} animate={animate} />
+      <EngineeringCore count={instanceCount[tier]} theme={theme} style={style} animate={animate} />
     </Canvas>
   );
 }

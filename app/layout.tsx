@@ -7,6 +7,7 @@ import { profile } from "@/content/profile";
 import { bootScript } from "@/lib/animation/boot-script";
 import { SiteHeader } from "@/components/navigation/site-header";
 import { ScrollOrchestrator } from "@/components/motion/scroll-orchestrator";
+import { Tilt } from "@/components/motion/tilt";
 import { Choreographer } from "@/components/motion/choreographer";
 
 const fredoka = localFont({
@@ -82,6 +83,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       data-theme="dark"
+      data-style="3d"
       data-motion="reduced"
       suppressHydrationWarning
       className={`${fredoka.variable} ${nunito.variable} ${GeistMono.variable}`}
@@ -99,6 +101,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <SiteHeader />
         <ScrollOrchestrator />
+        <Tilt />
         <Choreographer />
         {children}
         <div className="grain" aria-hidden />

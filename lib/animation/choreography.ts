@@ -91,7 +91,7 @@ function journey(root: HTMLElement, { isDesktop }: Ctx) {
     );
   }
   // The school badge is stamped onto the education card as it scrolls in.
-  const badge = root.querySelector("[data-education] svg");
+  const badge = root.querySelector("[data-education] [data-scene]");
   if (badge) {
     gsap.fromTo(
       badge,
@@ -171,6 +171,7 @@ function skills(root: HTMLElement) {
       onUpdate: (self) => {
         // Turns the 3D camera toward the matching skill cluster.
         sceneState.focus = Math.min(n - 1, Math.floor(self.progress * n));
+        sceneState.lesson = self.progress * n;
       },
       onLeaveBack: () => {
         sceneState.focus = -1;

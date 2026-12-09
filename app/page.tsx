@@ -10,6 +10,7 @@ import { Activity } from "@/components/sections/activity";
 import { NextChapter } from "@/components/sections/next-chapter";
 import { Contact } from "@/components/sections/contact";
 import { CinematicStage } from "@/components/cinematic/cinematic-stage";
+import { SkyWorld } from "@/components/cinematic/sky-world";
 import { OpeningSequence } from "@/components/cinematic/opening-sequence";
 import { ChapterRail } from "@/components/navigation/chapter-rail";
 import { personJsonLd } from "@/lib/seo/structured-data";
@@ -20,6 +21,7 @@ export default function Home() {
     <>
       <JsonLd data={personJsonLd()} />
       <OpeningSequence />
+      <SkyWorld />
       <CinematicStage />
       <ChapterRail />
       <main id="main" className="relative z-10">

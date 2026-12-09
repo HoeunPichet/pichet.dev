@@ -3,6 +3,8 @@ import { journey } from "@/content/journey";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
 import { ExternalLink } from "@/components/ui/external-link";
 import { KshrdBadge } from "@/components/ui/kshrd-badge";
+import { LazyScene } from "@/components/three/lazy-scene";
+import { EmblemScene } from "@/components/three/emblem-scene";
 import { education } from "@/content/education";
 import { cn } from "@/lib/utilities/cn";
 import { cssVar, fillAt } from "@/lib/utilities/palette";
@@ -29,7 +31,13 @@ export function Journey() {
             className="sticker flex items-center gap-5 p-5"
             data-education
           >
-            <KshrdBadge className="w-16 shrink-0 -rotate-3 sm:w-20" />
+            <LazyScene
+              className="relative w-16 shrink-0 sm:w-24"
+              camera={{ position: [0, 0, 7.2], fov: 30 }}
+              fallback={<KshrdBadge className="w-full -rotate-3" title="KSHRD emblem" />}
+            >
+              <EmblemScene />
+            </LazyScene>
             <div>
               <h3 id="education-title" className="meta">
                 Education · {education.status}
