@@ -7,7 +7,7 @@ Scrolling drives one continuous film: a persistent WebGL "engineering core" re-f
 
 ## Stack
 
-Next.js 16 (App Router, static export) · React 19 · TypeScript (strict) · Tailwind CSS 4 · GSAP 3 + ScrollTrigger · Lenis · Three.js + React Three Fiber + drei + postprocessing · Lucide · Vitest · Playwright + axe-core.
+Next.js 16 (App Router, static export) · React 19 · TypeScript (strict) · Tailwind CSS 4 · GSAP 3 + ScrollTrigger · Lenis · Three.js + React Three Fiber + drei · Lucide · Vitest · Playwright + axe-core.
 
 ## Getting started
 
@@ -68,4 +68,4 @@ Import the repository in Vercel; `vercel.json` sets `pnpm build` and the `out/` 
 
 ## Licences
 
-Space Grotesk (SIL OFL, `app/fonts/SpaceGrotesk-OFL.txt`), Geist (SIL OFL). All visuals are generated in code; no third-party images or models.
+Fredoka and Nunito (SIL OFL, `app/fonts/*-OFL.txt`), Geist Mono (SIL OFL). All visuals are generated in code; no third-party images or models.

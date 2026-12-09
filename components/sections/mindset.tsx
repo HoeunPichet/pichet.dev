@@ -1,5 +1,6 @@
 import { principles } from "@/content/mindset";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
+import { cssVar, fillAt } from "@/lib/utilities/palette";
 
 export function Mindset() {
   return (
@@ -17,13 +18,14 @@ export function Mindset() {
           <li
             key={p.title}
             data-principle
-            className="border-line grid gap-4 border-t py-10 lg:grid-cols-12 lg:items-baseline lg:py-14"
+            className="border-line grid gap-4 border-t-2 border-dashed py-10 lg:grid-cols-12 lg:items-center lg:py-12"
           >
-            <span className="meta lg:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-            <h3
-              data-principle-title
-              className="font-display text-step-4 leading-[0.95] lg:col-span-7"
-            >
+            <span className="lg:col-span-1">
+              <span className="badge" style={cssVar("--fill", fillAt(i))} aria-hidden>
+                {i + 1}
+              </span>
+            </span>
+            <h3 data-principle-title className="font-display text-step-3 leading-[1] lg:col-span-7">
               {p.title}
             </h3>
             <p data-principle-body className="text-muted max-w-[44ch] lg:col-span-4">

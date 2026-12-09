@@ -32,7 +32,7 @@ tests/unit, tests/e2e   Vitest and Playwright
 
 ## Rendering
 
-`CoreRig` (framework-free) owns geometry, materials, two `InstancedMesh`es (base + lit), the core, the workflow curve and lights. `update()` blends precomputed formations (`getFormation`, cached per count) and samples the camera path. Everything is disposed on unmount. Context loss swaps to the static backdrop. A `PerformanceMonitor` lowers DPR and disables bloom when frames drop.
+`CoreRig` (framework-free) owns geometry, materials, two `InstancedMesh`es (toon body + ink outline hull), the core, the workflow curve and lights. `update()` blends precomputed formations (`getFormation`, cached per count) and samples the camera path. Everything is disposed on unmount. Context loss swaps to the static backdrop. A `PerformanceMonitor` lowers DPR when frames drop.
 
 ## Progressive enhancement
 

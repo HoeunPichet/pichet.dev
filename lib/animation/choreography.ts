@@ -14,6 +14,8 @@ const q = <T extends Element = HTMLElement>(root: ParentNode, sel: string) =>
   Array.from(root.querySelectorAll<T>(sel));
 
 const ease = "power2.inOut";
+/** Slight catch-up on scrubbed tweens: smooths native touch scrolling without lag. */
+const SCRUB = 0.5;
 
 function hero(root: HTMLElement, { isDesktop }: Ctx) {
   const l1 = root.querySelector("[data-hero-line='1']");
@@ -56,7 +58,7 @@ function about(root: HTMLElement) {
       opacity: 1,
       ease: "none",
       stagger: 0.04,
-      scrollTrigger: { trigger: root, start: "top 65%", end: "bottom 85%", scrub: true },
+      scrollTrigger: { trigger: root, start: "top 65%", end: "bottom 85%", scrub: SCRUB },
     },
   );
   q(root, "[data-depth]").forEach((el) => {
@@ -67,7 +69,7 @@ function about(root: HTMLElement) {
       {
         yPercent: -18 * depth,
         ease: "none",
-        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: SCRUB },
       },
     );
   });
@@ -83,31 +85,33 @@ function journey(root: HTMLElement, { isDesktop }: Ctx) {
       {
         strokeDashoffset: 0,
         ease: "none",
-        scrollTrigger: { trigger: root, start: "top 60%", end: "bottom 70%", scrub: true },
+        scrollTrigger: { trigger: root, start: "top 60%", end: "bottom 70%", scrub: SCRUB },
       },
     );
   }
-  q(root, "[data-stage]").forEach((stage) => {
+  q(root, "[data-stage]").forEach((stage, i) => {
     const card = stage.querySelector("[data-stage-body]");
     const num = stage.querySelector("[data-stage-num]");
+    // Cards drift in like paper cut-outs settling onto the page.
     gsap.fromTo(
       card,
-      { clipPath: "inset(0 0 100% 0)", y: 40 },
+      { y: 70, rotate: i % 2 ? 3 : -3, scale: 0.94 },
       {
-        clipPath: "inset(0 0 0% 0)",
         y: 0,
+        rotate: 0,
+        scale: 1,
         ease,
-        scrollTrigger: { trigger: stage, start: "top 85%", end: "top 45%", scrub: true },
+        scrollTrigger: { trigger: stage, start: "top 85%", end: "top 45%", scrub: SCRUB },
       },
     );
     gsap.fromTo(
       num,
-      { yPercent: isDesktop ? 40 : 20, opacity: 0.1 },
+      { yPercent: isDesktop ? 60 : 20, rotate: -12 },
       {
-        yPercent: isDesktop ? -40 : -10,
-        opacity: 1,
+        yPercent: isDesktop ? -60 : -10,
+        rotate: 12,
         ease: "none",
-        scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: SCRUB },
       },
     );
   });
@@ -121,7 +125,7 @@ function skills(root: HTMLElement) {
       yPercent: 0,
       stagger: 0.1,
       ease,
-      scrollTrigger: { trigger: root, start: "top 80%", end: "top 35%", scrub: true },
+      scrollTrigger: { trigger: root, start: "top 80%", end: "top 35%", scrub: SCRUB },
     },
   );
   gsap.fromTo(
@@ -132,7 +136,7 @@ function skills(root: HTMLElement) {
       opacity: 1,
       stagger: 0.06,
       ease,
-      scrollTrigger: { trigger: root, start: "top 60%", end: "top 20%", scrub: true },
+      scrollTrigger: { trigger: root, start: "top 60%", end: "top 20%", scrub: SCRUB },
     },
   );
 }
@@ -167,7 +171,7 @@ function work(root: HTMLElement, { isDesktop }: Ctx) {
           xPercent: 8,
           scale: 1,
           ease: "none",
-          scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: true },
+          scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: SCRUB },
         },
       );
     });
@@ -183,7 +187,7 @@ function work(root: HTMLElement, { isDesktop }: Ctx) {
         scale: 1,
         y: 0,
         ease,
-        scrollTrigger: { trigger: card, start: "top 95%", end: "top 55%", scrub: true },
+        scrollTrigger: { trigger: card, start: "top 95%", end: "top 55%", scrub: SCRUB },
       },
     );
   });
@@ -205,7 +209,7 @@ function experience(root: HTMLElement) {
         trigger: root.querySelector("[data-diagram]") ?? root,
         start: "top 85%",
         end: "center 55%",
-        scrub: true,
+        scrub: SCRUB,
       },
     },
   );
@@ -222,7 +226,7 @@ function experience(root: HTMLElement) {
           trigger: root.querySelector("[data-diagram]") ?? root,
           start: "top 75%",
           end: "center 50%",
-          scrub: true,
+          scrub: SCRUB,
         },
       },
     );
@@ -239,7 +243,7 @@ function experience(root: HTMLElement) {
         trigger: root.querySelector("[data-areas]") ?? root,
         start: "top 85%",
         end: "top 40%",
-        scrub: true,
+        scrub: SCRUB,
       },
     },
   );
@@ -256,7 +260,7 @@ function mindset(root: HTMLElement) {
         clipPath: "inset(0 0% 0 0)",
         x: 0,
         ease,
-        scrollTrigger: { trigger: row, start: "top 88%", end: "top 50%", scrub: true },
+        scrollTrigger: { trigger: row, start: "top 88%", end: "top 50%", scrub: SCRUB },
       },
     );
     gsap.fromTo(
@@ -265,7 +269,7 @@ function mindset(root: HTMLElement) {
       {
         opacity: 1,
         ease: "none",
-        scrollTrigger: { trigger: row, start: "top 70%", end: "top 45%", scrub: true },
+        scrollTrigger: { trigger: row, start: "top 70%", end: "top 45%", scrub: SCRUB },
       },
     );
   });
@@ -279,7 +283,7 @@ function ai(root: HTMLElement) {
       trigger: root.querySelector("[data-flow]") ?? root,
       start: "top 75%",
       end: "bottom 60%",
-      scrub: true,
+      scrub: SCRUB,
     },
   });
   if (line)
@@ -308,7 +312,7 @@ function activity(root: HTMLElement) {
       {
         xPercent: -18,
         ease: "none",
-        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: SCRUB },
       },
     );
   q(root, "[data-repo]").forEach((row, i) => {
@@ -319,7 +323,7 @@ function activity(root: HTMLElement) {
         x: 0,
         opacity: 1,
         ease,
-        scrollTrigger: { trigger: row, start: "top 95%", end: "top 70%", scrub: true },
+        scrollTrigger: { trigger: row, start: "top 95%", end: "top 70%", scrub: SCRUB },
       },
     );
   });
@@ -336,7 +340,7 @@ function next(root: HTMLElement) {
       z: 0,
       stagger: 0.25,
       ease: "power1.out",
-      scrollTrigger: { trigger: root, start: "top 70%", end: "center 45%", scrub: true },
+      scrollTrigger: { trigger: root, start: "top 70%", end: "center 45%", scrub: SCRUB },
     },
   );
   const plane = root.querySelector("[data-horizon-plane]");
@@ -347,7 +351,7 @@ function next(root: HTMLElement) {
       {
         backgroundPositionY: "480px",
         ease: "none",
-        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: SCRUB },
       },
     );
 }
@@ -360,7 +364,7 @@ function contact(root: HTMLElement) {
       yPercent: 0,
       stagger: 0.12,
       ease,
-      scrollTrigger: { trigger: root, start: "top 75%", end: "top 30%", scrub: true },
+      scrollTrigger: { trigger: root, start: "top 75%", end: "top 30%", scrub: SCRUB },
     },
   );
   const mark = root.querySelector("[data-closing-mark]");
@@ -372,7 +376,7 @@ function contact(root: HTMLElement) {
         letterSpacing: "0.32em",
         opacity: 1,
         ease: "power1.out",
-        scrollTrigger: { trigger: mark, start: "top bottom", end: "bottom 85%", scrub: true },
+        scrollTrigger: { trigger: mark, start: "top bottom", end: "bottom 85%", scrub: SCRUB },
       },
     );
 }
@@ -394,7 +398,7 @@ function caseStudy(root: HTMLElement) {
         yPercent: 12,
         scale: 1,
         ease: "none",
-        scrollTrigger: { trigger: art, start: "top top", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: art, start: "top top", end: "bottom top", scrub: SCRUB },
       },
     );
   q(root, "[data-cs-block]").forEach((b) => {
@@ -405,7 +409,7 @@ function caseStudy(root: HTMLElement) {
         opacity: 1,
         y: 0,
         ease,
-        scrollTrigger: { trigger: b, start: "top 92%", end: "top 65%", scrub: true },
+        scrollTrigger: { trigger: b, start: "top 92%", end: "top 65%", scrub: SCRUB },
       },
     );
   });

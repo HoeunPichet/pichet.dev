@@ -1,44 +1,49 @@
 # Design system
 
-**Concept:** PICHET — Beyond the Code. A film about an engineer: near-black stage, one modular "engineering core" that re-forms per act, large editorial type, monospace technical metadata.
+**Concept:** PICHET — Beyond the Code, staged as an animated film. Cartoon look: flat colour, ink outlines, hard offset "sticker" shadows, rounded type, and one toon-shaded "engineering core" of rounded blocks that re-forms per act. Motion is cinematic (long, soft, scroll-scrubbed glides); the springy "pop" easing is kept for small UI feedback only.
 
 ## Tokens (`styles/tokens.css`)
 
-| Token                      | Dark                  | Light                  | Use                              |
-| -------------------------- | --------------------- | ---------------------- | -------------------------------- |
-| `--bg`                     | `#060607`             | `#F4F1EC` (warm paper) | page                             |
-| `--bg-2`                   | `#0B0D10`             | `#ECE8E1`              | secondary                        |
-| `--surface`                | `#111419`             | `#FBFAF7`              | diagram layers, posters          |
-| `--fg`                     | `#F2F1EE`             | `#16161A`              | primary text                     |
-| `--fg-muted`               | `#A5A5AE` (8.3:1)     | `#4F4E57` (7.3:1)      | body copy                        |
-| `--fg-faint`               | `#7C7D87` (5.0:1)     | `#6A665F` (5.1:1)      | metadata, inactive states        |
-| `--line` / `--line-strong` | `#23262E` / `#353944` | `#D8D2C8` / `#BDB6AA`  | hairlines                        |
-| `--accent`                 | `#38BDF8`             | `#0369A1` (5.3:1)      | light, focus, active states only |
-| `--accent-2`               | `#818CF8`             | `#4F46E5`              | reserved                         |
+| Token                      | Dark ("night")        | Light ("paper")       | Use                                |
+| -------------------------- | --------------------- | --------------------- | ---------------------------------- |
+| `--bg`                     | `#0E1020`             | `#FFF6E6`             | page                               |
+| `--surface`                | `#1B1F3D`             | `#FFFFFF`             | sticker cards                      |
+| `--fg`                     | `#FFF4E0`             | `#1C1A33`             | primary text                       |
+| `--fg-muted`               | `#B9B6CC`             | `#4A4763`             | body copy                          |
+| `--fg-faint`               | `#8D8AA6`             | `#6B6782`             | metadata (≥ 4.5:1 on `--bg`)       |
+| `--line` / `--line-strong` | `#2A2E52` / `#3B4070` | `#EAD9BD` / `#1C1A33` | dashed rules, card edges           |
+| `--ink`                    | `#05060F`             | `#1C1A33`             | outlines and hard shadows          |
+| `--accent` / `--accent-2`  | `#5CC8FF` / `#B69CFF` | `#0B6FB0` / `#6D4AE0` | outlined display words, focus ring |
+| `--sun`                    | `#FFD166`             | `#FFC23D`             | dotted paths, connectors           |
 
-Accent is used sparingly: lit modules, the active rail line, "human checkpoints", focus rings.
-Light mode is designed separately: bone-white modules with soft shadows, darker accent, multiply grain.
+**Sticker fills** (`--c-sun`, `--c-sky`, `--c-coral`, `--c-mint`, `--c-lilac`) are the same light pastels in both themes and always carry ink text (`#1C1A33`), so contrast holds in both themes. `lib/utilities/palette.ts` cycles them per item.
+
+## Components (`styles/globals.css`)
+
+- `.act-label` — pastel pill slate, colour per act (`actColour()` in `components/layout/chapter.tsx`).
+- `.btn` / `.btn-primary` — chunky pills with a hard shadow; lift on hover, squash on press.
+- `.sticker` (surface card) and `.sticker-fill` (pastel card with `--fill`).
+- `.chip` (pastel tag, `--chip`), `.badge` (round numbered dot, `--fill`).
+- `.speech` (speech bubble), `.swash` (marker underline, `--swash`), `.outline-word` (accent word with an offset echo).
 
 ## Typography
 
-- **Display:** Space Grotesk variable (self-hosted, OFL) — headlines, numerals, names. Negative tracking.
-- **Body:** Geist Sans (self-hosted via `geist`).
+- **Display:** Fredoka variable (self-hosted, OFL), weight 600.
+- **Body:** Nunito variable (self-hosted, OFL).
 - **Metadata:** Geist Mono, uppercase, wide tracking (`.meta`, `.act-label`).
 - Fluid scale `--step--1 … --step-6` with `clamp()` from 360 px to 1600 px.
 
+## 3D look (`lib/rendering/core-rig.ts`)
+
+`MeshToonMaterial` with a 3-step gradient ramp, inverted-hull ink outlines (a second instanced mesh, back faces, scaled 1.09), 42 % of blocks in the accent palette, no tone mapping and no bloom. Blocks settle with a small overshoot and squash-and-stretch in flight; everything stays a pure function of scroll, so it reverses cleanly. The stage dims behind text-heavy chapters so copy stays clean.
+
 ## Brand
 
-- **Monogram:** H and P share one stem; the P bowl closes the top right; a small accent square is one "module" of the 3D core. `components/ui/monogram.tsx`, `public/icon.svg`.
-- **Wordmark:** monogram + PICHET in Space Grotesk, 0.32em tracking.
+- **Monogram:** H and P share one stem; round caps; a sun-coloured dot is one "module" of the core. `components/ui/monogram.tsx`, `public/icon.svg`.
+- **Opening:** a sun disc pops in, the monogram draws, the name settles, then a classic cartoon iris-out reveals the page.
 - **Social image:** `public/og.png` (1200×630), regenerated by `scripts/generate-brand-assets.mjs`.
-
-## Composition rules
-
-- Asymmetric 12-column grids; each act uses a different composition (split title, sticky editorial paragraph, alternating path, vertical tabs, horizontal track, layered diagram, ruled list, timeline, drifting type, perspective horizon, closing wordmark).
-- Hairline rules instead of cards; no glassmorphism except a faint blur on the diagram layers.
-- Buttons are pill outlines with mono labels; primary is filled with `--fg`.
-- Film grain: one static SVG noise layer (desktop only). Vignette over the stage.
+- **Project posters:** flat illustrations generated from each project's motif and hue (`components/ui/project-poster.tsx`), not screenshots.
 
 ## Accessibility baseline
 
-WCAG 2.2 AA colour contrast for all text tokens, visible focus (`--accent` outline), skip link, reduced-motion mode, no hover-only information.
+WCAG 2.2 AA colour contrast for all text tokens and sticker fills, 3 px focus ring, skip link, reduced-motion mode, no hover-only information.

@@ -11,9 +11,15 @@ export function StaticBackdrop() {
         viewBox="-60 -60 120 120"
         className="absolute top-[42%] left-1/2 h-[min(70vh,80vw)] w-[min(70vh,80vw)] -translate-x-1/2 -translate-y-1/2 opacity-60"
       >
-        <g fill="none" stroke="var(--line-strong)" strokeWidth="0.25">
+        <g
+          fill="none"
+          stroke="var(--line-strong)"
+          strokeWidth="0.5"
+          strokeDasharray="1 2.5"
+          strokeLinecap="round"
+        >
           <circle r="44" />
-          <circle r="30" strokeDasharray="1 2" />
+          <circle r="30" />
           <ellipse rx="44" ry="14" />
           <ellipse rx="14" ry="44" />
         </g>
@@ -30,11 +36,21 @@ export function StaticBackdrop() {
                 y={y * 7 - 2.4}
                 width="4.8"
                 height="4.8"
-                rx="0.8"
-                fill={i % 11 === 0 ? "var(--accent)" : "var(--surface)"}
-                stroke="var(--line-strong)"
-                strokeWidth="0.3"
-                opacity={1 - d / 4.5}
+                rx="1.4"
+                fill={
+                  i % 5 === 0
+                    ? [
+                        "var(--c-sun)",
+                        "var(--c-sky)",
+                        "var(--c-coral)",
+                        "var(--c-mint)",
+                        "var(--c-lilac)",
+                      ][i % 4]
+                    : "var(--surface)"
+                }
+                stroke="var(--ink)"
+                strokeWidth="0.5"
+                opacity={1 - d / 6}
               />
             );
           })}

@@ -1,57 +1,78 @@
 /*
- * Design tokens. Every colour, font and motion value used by components comes
- * from here. Dark is the primary cinematic theme; light is designed, not inverted.
+ * Design tokens — "cartoon cinema": flat colour, ink outlines, hard sticker
+ * shadows and rounded type, staged like an animated film. Dark ("night") is
+ * the primary experience; light ("paper") is designed separately.
  */
 :root {
-  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-body: var(--font-nunito), "Nunito", ui-rounded, system-ui, sans-serif;
   --font-code: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Fluid type scale: min at 360px, max at 1600px viewport. */
-  --step--1: clamp(0.78rem, 0.76rem + 0.1vw, 0.86rem);
-  --step-0: clamp(0.98rem, 0.94rem + 0.18vw, 1.1rem);
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.88rem);
+  --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.12rem);
   --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
   --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.2rem);
   --step-3: clamp(2rem, 1.6rem + 1.9vw, 3.6rem);
   --step-4: clamp(2.6rem, 1.8rem + 3.6vw, 6rem);
-  --step-5: clamp(3.2rem, 1.9rem + 6.2vw, 9.6rem);
-  --step-6: clamp(3.4rem, 1.4rem + 9.4vw, 13.5rem);
+  --step-5: clamp(3.1rem, 1.9rem + 6vw, 9rem);
+  --step-6: clamp(3.4rem, 1.4rem + 9.4vw, 13rem);
 
-  --ease-cinematic: cubic-bezier(0.7, 0, 0.2, 1);
+  /* Motion: long, soft, cinematic glides; "pop" only for small UI feedback. */
+  --ease-cinematic: cubic-bezier(0.65, 0, 0.25, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --gutter: clamp(1.25rem, 0.6rem + 3vw, 4.5rem);
-  --nav-h: 4.25rem;
-  --measure: 62ch;
+  --nav-h: 4.5rem;
+  /* Sticker fills: the same light pastels in both themes, always with ink text. */
+  --c-sky: #8fd8ff;
+  --c-sun: #ffd166;
+  --c-coral: #ff9a8f;
+  --c-mint: #7be7b4;
+  --c-lilac: #c9b6ff;
+  --radius: 1.25rem;
+  --radius-sm: 0.75rem;
+  --stroke: 2px;
 
   color-scheme: dark;
-  --bg: #060607;
-  --bg-2: #0b0d10;
-  --surface: #111419;
-  --fg: #f2f1ee;
-  --fg-muted: #a5a5ae;
-  --fg-faint: #7c7d87;
-  --line: #23262e;
-  --line-strong: #353944;
-  --accent: #38bdf8;
-  --accent-2: #818cf8;
-  --accent-ink: #04131c;
-  --glow: rgba(56, 189, 248, 0.14);
-  --scrim: rgba(6, 6, 7, 0.72);
+  --bg: #0e1020;
+  --bg-2: #151833;
+  --surface: #1b1f3d;
+  --fg: #fff4e0;
+  --fg-muted: #b9b6cc;
+  --fg-faint: #8d8aa6;
+  --line: #2a2e52;
+  --line-strong: #3b4070;
+  --ink: #05060f; /* outlines and hard shadows */
+  --accent: #5cc8ff; /* sky */
+  --accent-2: #b69cff; /* lilac */
+  --sun: #ffd166;
+  --coral: #ff7a7a;
+  --mint: #4ade9b;
+  --accent-ink: #05060f;
+  --glow: rgba(92, 200, 255, 0.16);
+  --scrim: rgba(14, 16, 32, 0.78);
+  --shadow: 5px 5px 0 var(--ink);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f1ec;
-  --bg-2: #ece8e1;
-  --surface: #fbfaf7;
-  --fg: #16161a;
-  --fg-muted: #4f4e57;
-  --fg-faint: #6a665f;
-  --line: #d8d2c8;
-  --line-strong: #bdb6aa;
-  --accent: #0369a1;
-  --accent-2: #4f46e5;
-  --accent-ink: #f4f1ec;
-  --glow: rgba(3, 105, 161, 0.1);
-  --scrim: rgba(244, 241, 236, 0.78);
+  --bg: #fff6e6;
+  --bg-2: #fdebcf;
+  --surface: #ffffff;
+  --fg: #1c1a33;
+  --fg-muted: #4a4763;
+  --fg-faint: #6b6782;
+  --line: #ead9bd;
+  --line-strong: #1c1a33;
+  --ink: #1c1a33;
+  --accent: #0b6fb0;
+  --accent-2: #6d4ae0;
+  --sun: #ffc23d;
+  --coral: #ff6b5e;
+  --mint: #2fcf8a;
+  --accent-ink: #1c1a33;
+  --glow: rgba(255, 194, 61, 0.22);
+  --scrim: rgba(255, 246, 230, 0.82);
+  --shadow: 5px 5px 0 var(--ink);
 }

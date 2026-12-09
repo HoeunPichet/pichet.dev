@@ -10,5 +10,5 @@ export const site = {
   description:
     "Hoeun Pichet is a software engineer in Phnom Penh, Cambodia, working on enterprise web applications, backend APIs and security-oriented software. Projects in Next.js, TypeScript, Java and Spring Boot.",
   locale: "en_US",
-  themeColor: { dark: "#060607", light: "#F4F1EC" },
+  themeColor: { dark: "#0E1020", light: "#FFF6E6" },
 } as const;

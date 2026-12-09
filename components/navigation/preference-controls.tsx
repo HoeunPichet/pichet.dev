@@ -5,7 +5,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
 
 const iconBtn =
-  "inline-flex size-10 items-center justify-center rounded-full border border-line text-fg transition-colors hover:border-fg";
+  "bg-surface text-fg inline-flex size-10 items-center justify-center rounded-full border-2 border-(--line-strong) shadow-[2px_2px_0_var(--ink)] transition-transform duration-300 ease-(--ease-pop) hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useTheme();

@@ -14,6 +14,14 @@ function LitText({ text }: { text: string }) {
   );
 }
 
+const valueColours = [
+  "var(--c-sun)",
+  "var(--c-sky)",
+  "var(--c-coral)",
+  "var(--c-mint)",
+  "var(--c-lilac)",
+];
+
 export function About() {
   const [lead, second] = profile.about;
   return (
@@ -25,10 +33,13 @@ export function About() {
             <h2 id="about-title" className="font-display text-step-3 mt-6">
               Behind
               <br />
-              the code
+              the{" "}
+              <span className="swash" style={{ ["--swash" as string]: "var(--c-mint)" }}>
+                code
+              </span>
             </h2>
           </div>
-          <p className="font-display text-step-3 leading-[1.08] tracking-[-0.03em] lg:col-span-9">
+          <p className="font-display text-step-3 leading-[1.1] font-medium tracking-[-0.01em] lg:col-span-9">
             <LitText text={lead ?? ""} />
           </p>
         </div>
@@ -36,11 +47,16 @@ export function About() {
           <p className="text-muted max-w-[56ch] lg:col-span-5 lg:col-start-4" data-depth="0.6">
             {second}
           </p>
-          <div className="lg:col-span-3 lg:col-start-10" data-depth="1.2">
-            <p className="meta mb-3">What I value</p>
-            <ul className="space-y-1.5 text-sm">
-              {profile.values.map((v) => (
-                <li key={v} className="border-line border-t pt-1.5">
+          <div className="lg:col-span-4 lg:col-start-9" data-depth="1.2">
+            <p className="meta mb-4">What I value</p>
+            <ul className="flex flex-wrap gap-2.5">
+              {profile.values.map((v, i) => (
+                <li
+                  key={v}
+                  className="chip text-sm"
+                  data-value
+                  style={{ ["--chip" as string]: valueColours[i % valueColours.length] }}
+                >
                   {v}
                 </li>
               ))}

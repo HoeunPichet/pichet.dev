@@ -15,13 +15,14 @@ export function Monogram({ className, title }: Props) {
       fill="none"
       stroke="currentColor"
       strokeWidth={3}
-      strokeLinecap="square"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
       <path d="M10 9v30" />
       <path d="M10 25h16" />
       <path d="M26 9v30" />
       <path d="M26 9h5.5a8 8 0 0 1 0 16H26" />
-      <rect x="35" y="33" width="5" height="5" fill="var(--accent)" stroke="none" />
+      <circle cx="37.5" cy="35.5" r="3.5" fill="var(--sun)" stroke="none" />
     </svg>
   );
 }
@@ -30,7 +31,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`}>
       <Monogram className="size-7" />
-      <span className="font-display text-[0.95rem] font-medium tracking-[0.32em]">PICHET</span>
+      <span className="font-display text-[1.05rem] font-semibold tracking-[0.2em]">PICHET</span>
     </span>
   );
 }

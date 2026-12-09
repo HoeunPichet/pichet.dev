@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { SkillDomain } from "@/content/types";
 import { sceneState } from "@/lib/animation/scene-state";
 import { cn } from "@/lib/utilities/cn";
+import { cssVar, fillAt } from "@/lib/utilities/palette";
 
 /**
  * Accessible tabs (WAI-ARIA tabs pattern, manual activation by click/Enter,
@@ -38,7 +39,7 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
         role="tablist"
         aria-label="Engineering domains"
         aria-orientation="vertical"
-        className="flex flex-col lg:col-span-5"
+        className="flex flex-col gap-3 lg:col-span-5"
       >
         {domains.map((d, i) => (
           <button
@@ -55,20 +56,21 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
             tabIndex={i === selected ? 0 : -1}
             onClick={() => setSelected(i)}
             onKeyDown={(e) => onKey(e, i)}
+            style={cssVar("--fill", fillAt(i))}
             className={cn(
-              "group border-line flex items-baseline gap-5 border-t py-4 text-left transition-colors duration-500 last:border-b",
-              i === selected ? "text-fg" : "text-faint hover:text-muted",
+              "group flex items-center gap-4 rounded-full border-2 px-3 py-2 text-left transition-[transform,background-color,box-shadow,color] duration-400 ease-(--ease-pop)",
+              i === selected
+                ? "translate-x-2 border-(--ink) bg-(--fill) text-[#1c1a33] shadow-[4px_4px_0_var(--ink)]"
+                : "text-muted hover:text-fg border-transparent hover:translate-x-1",
             )}
           >
-            <span className="meta w-8 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-            <span className="font-display text-step-2 leading-none">{d.title}</span>
             <span
               aria-hidden
-              className={cn(
-                "bg-accent ml-auto h-px self-center transition-all duration-700",
-                i === selected ? "w-12" : "w-0",
-              )}
-            />
+              className="font-display grid size-9 shrink-0 place-items-center rounded-full border-2 border-(--ink) bg-(--fill) text-[#1c1a33]"
+            >
+              {i + 1}
+            </span>
+            <span className="font-display text-step-1 leading-none">{d.title}</span>
           </button>
         ))}
       </div>
@@ -84,17 +86,15 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
             aria-labelledby={`tab-${d.id}`}
             hidden={i !== selected}
             tabIndex={0}
-            className="lg:col-span-6 lg:col-start-7"
+            className="sticker p-6 sm:p-8 lg:col-span-7 lg:col-start-6"
           >
             <p className="font-display text-step-2 leading-tight">{d.summary}</p>
             <div className="mt-10 grid gap-10 sm:grid-cols-2">
               <div>
-                <h3 className="meta mb-4 flex items-center gap-2">
-                  <span className="bg-accent size-2 rounded-full" aria-hidden /> Applied
-                </h3>
-                <ul className="space-y-2">
+                <h3 className="meta mb-4">Applied</h3>
+                <ul className="flex flex-wrap gap-2">
                   {applied.map((s) => (
-                    <li key={s.name} className="border-line border-b pb-2">
+                    <li key={s.name} className="chip" style={cssVar("--chip", fillAt(i))}>
                       {s.name}
                     </li>
                   ))}
@@ -102,13 +102,13 @@ export function SkillsExplorer({ domains }: { domains: SkillDomain[] }) {
               </div>
               {learning.length > 0 ? (
                 <div>
-                  <h3 className="meta mb-4 flex items-center gap-2">
-                    <span className="border-muted size-2 rounded-full border" aria-hidden />{" "}
-                    Learning
-                  </h3>
-                  <ul className="text-muted space-y-2">
+                  <h3 className="meta mb-4">Learning</h3>
+                  <ul className="flex flex-wrap gap-2">
                     {learning.map((s) => (
-                      <li key={s.name} className="border-line border-b pb-2">
+                      <li
+                        key={s.name}
+                        className="text-fg border-line-strong inline-flex rounded-full border-2 border-dashed px-3 py-1 text-sm font-bold"
+                      >
                         {s.name}
                       </li>
                     ))}

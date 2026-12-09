@@ -1,5 +1,6 @@
 import { career } from "@/content/career";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
+import { cssVar, fillAt } from "@/lib/utilities/palette";
 
 export function NextChapter() {
   const steps = [
@@ -21,24 +22,34 @@ export function NextChapter() {
         <ol className="mt-20 flex flex-col items-center gap-10 text-center [perspective:900px]">
           {steps.map((s, i) => (
             <li key={s.label} data-horizon-step className="flex flex-col items-center">
-              <span className="meta">{s.note}</span>
+              <span className="meta mb-3">{s.note}</span>
               <span
                 className={
-                  i === 0 ? "font-display text-step-4" : "font-display text-step-3 text-muted"
+                  i === 0
+                    ? "sticker-fill font-display text-step-3 px-7 py-3"
+                    : "sticker font-display text-step-2 px-6 py-2.5"
                 }
+                style={i === 0 ? cssVar("--fill", "var(--c-sun)") : undefined}
               >
                 {s.label}
               </span>
               {i < steps.length - 1 ? (
-                <span aria-hidden className="bg-line-strong mt-8 block h-12 w-px" />
+                <span
+                  aria-hidden
+                  className="mt-8 block h-14 w-0 border-l-4 border-dotted border-(--sun)"
+                />
               ) : null}
             </li>
           ))}
         </ol>
         <p className="text-muted mx-auto mt-10 max-w-[50ch] text-center text-sm">{career.note}</p>
-        <ul className="mx-auto mt-16 grid max-w-5xl gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {career.interests.map((t) => (
-            <li key={t} className="border-line border-t pt-3">
+        <ul className="mx-auto mt-16 flex max-w-5xl flex-wrap justify-center gap-3">
+          {career.interests.map((t, i) => (
+            <li
+              key={t}
+              className="chip !text-step-0 !whitespace-normal"
+              style={cssVar("--chip", fillAt(i))}
+            >
               {t}
             </li>
           ))}

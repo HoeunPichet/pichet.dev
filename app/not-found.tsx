@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <main id="main" className="section-pad relative z-10 flex min-h-svh flex-col justify-center">
       <p className="act-label">Scene missing · 404</p>
-      <h1 className="font-display text-step-6 mt-8 leading-[0.86]">Cut.</h1>
+      <h1 className="font-display outline-word text-step-6 mt-8 leading-[0.9]">Cut.</h1>
       <p className="text-step-1 text-muted mt-8 max-w-[44ch]">
         This scene isn&apos;t in the film. The page may have moved, or the link may be mistyped.
       </p>

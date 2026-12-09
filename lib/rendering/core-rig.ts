@@ -6,6 +6,7 @@ import {
   chapterFormations,
   clusterCenter,
   getFormation,
+  prng,
   transitionWeight,
   WORKFLOW_NODES,
   workflowNode,
@@ -16,48 +17,77 @@ export type RigTheme = "dark" | "light";
 
 const SKILLS_CHAPTER = 3;
 const AI_CHAPTER = 7;
-const LIT_EVERY = 11; // every 11th module carries light
-
+/**
+ * Cartoon palette. Most modules are "body" colour; the rest are flat accent
+ * colours, assigned once per module.
+ */
 const palettes = {
   dark: {
-    base: "#1b1f26",
-    lit: "#38bdf8",
-    fog: "#060607",
-    ambient: 0.22,
-    metal: 0.65,
-    rough: 0.32,
+    body: "#323a7a",
+    accents: ["#5cc8ff", "#ffd166", "#ff7a7a", "#4ade9b", "#b69cff"],
+    ink: "#05060f",
+    fog: "#0e1020",
+    sky: "#3b4a9a",
+    ground: "#0e1020",
+    hemi: 1.1,
+    key: 1.6,
   },
   light: {
-    base: "#e3ded5",
-    lit: "#0369a1",
-    fog: "#f4f1ec",
-    ambient: 0.85,
-    metal: 0.15,
-    rough: 0.55,
+    body: "#fffaf0",
+    accents: ["#5cc8ff", "#ffc23d", "#ff6b5e", "#2fcf8a", "#a58bff"],
+    ink: "#1c1a33",
+    fog: "#fff6e6",
+    sky: "#ffffff",
+    ground: "#ffe2b8",
+    hemi: 1.25,
+    key: 1.4,
   },
 } as const;
+const ACCENT_SHARE = 0.42;
+const OUTLINE = 1.09; // inverted-hull outline thickness (relative scale)
+
+/** 3-step toon ramp: hard light/mid/shadow bands, no gradients. */
+function toonRamp() {
+  const data = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]);
+  const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Overshoot-then-settle: arrivals land with a small cartoon bounce. */
+function backOut(t: number) {
+  const c1 = 1.25;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
 
 /**
- * The engineering core, as plain Three.js (no React): one InstancedMesh of
- * modules plus a lit subset that re-forms per chapter. `update` derives
+ * The engineering core, as plain Three.js (no React): toon-shaded instanced
+ * modules with inverted-hull ink outlines that re-form per chapter. `update` derives
  * everything from `sceneState.position`, so the scene is a pure function of
  * scroll and plays backwards too. React only mounts `group` and calls update.
  */
 export class CoreRig {
   readonly group = new THREE.Group();
   private readonly count: number;
-  private readonly litCount: number;
   private readonly animate: boolean;
   private readonly theme: RigTheme;
-  private readonly geometry = new RoundedBoxGeometry(1, 1, 1, 2, 0.12);
-  private readonly baseMaterial: THREE.MeshStandardMaterial;
-  private readonly litMaterial: THREE.MeshBasicMaterial;
+  private readonly geometry = new RoundedBoxGeometry(1, 1, 1, 3, 0.24);
+  private readonly ramp = toonRamp();
+  private readonly bodyMaterial: THREE.MeshToonMaterial;
+  private readonly inkMaterial: THREE.MeshBasicMaterial;
+  private readonly sunMaterial: THREE.MeshToonMaterial;
   private readonly base: THREE.InstancedMesh;
-  private readonly lit: THREE.InstancedMesh;
+  private readonly outline: THREE.InstancedMesh;
   private readonly core: THREE.Mesh;
-  private readonly flowLine: THREE.Line;
-  private readonly flowMaterial: THREE.LineBasicMaterial;
-  private readonly keyLight = new THREE.DirectionalLight("#ffffff", 2.2);
+  private readonly coreOutline: THREE.Mesh;
+  private readonly flowTube: THREE.Mesh;
+  private readonly flowOutline: THREE.Mesh;
+  private readonly keyLight = new THREE.DirectionalLight("#ffffff", 1.6);
+  private readonly hemi: THREE.HemisphereLight;
   private readonly rimLight: THREE.PointLight;
   private readonly formations;
   private readonly delay: Float32Array;
@@ -78,42 +108,61 @@ export class CoreRig {
     this.animate = animate;
     this.smooth.intro = animate && !CoreRig.introPlayed ? 0 : 1;
     const c = palettes[theme];
-    this.litCount = Math.ceil(count / LIT_EVERY);
-    this.baseMaterial = new THREE.MeshStandardMaterial({
-      color: c.base,
-      metalness: c.metal,
-      roughness: c.rough,
+    this.bodyMaterial = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: this.ramp });
+    this.inkMaterial = new THREE.MeshBasicMaterial({ color: c.ink, side: THREE.BackSide });
+    this.sunMaterial = new THREE.MeshToonMaterial({
+      color: c.accents[1],
+      gradientMap: this.ramp,
+      emissive: c.accents[1],
+      emissiveIntensity: 0.25,
     });
-    this.litMaterial = new THREE.MeshBasicMaterial({ color: c.lit, toneMapped: false });
-    this.base = new THREE.InstancedMesh(this.geometry, this.baseMaterial, count);
-    this.lit = new THREE.InstancedMesh(this.geometry, this.litMaterial, this.litCount);
+    this.base = new THREE.InstancedMesh(this.geometry, this.bodyMaterial, count);
+    this.outline = new THREE.InstancedMesh(this.geometry, this.inkMaterial, count);
     this.base.frustumCulled = false;
-    this.lit.frustumCulled = false;
-    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 3), this.litMaterial);
+    this.outline.frustumCulled = false;
+    // Flat cartoon colours, assigned once per module.
+    const pick = prng(0xc0ffee);
+    const col = new THREE.Color();
+    for (let i = 0; i < count; i++) {
+      const r = pick();
+      col.set(
+        r < ACCENT_SHARE ? c.accents[Math.floor((r / ACCENT_SHARE) * c.accents.length)]! : c.body,
+      );
+      this.base.setColorAt(i, col);
+    }
+    if (this.base.instanceColor) this.base.instanceColor.needsUpdate = true;
+
+    const coreGeo = new THREE.IcosahedronGeometry(0.6, 4);
+    this.core = new THREE.Mesh(coreGeo, this.sunMaterial);
+    this.coreOutline = new THREE.Mesh(coreGeo, this.inkMaterial);
+    this.coreOutline.scale.setScalar(1.08);
+    this.core.add(this.coreOutline);
+
     const pts = Array.from(
       { length: WORKFLOW_NODES },
       (_, i) => new THREE.Vector3(...workflowNode(i)),
     );
-    this.flowMaterial = new THREE.LineBasicMaterial({
-      color: c.lit,
-      transparent: true,
-      opacity: 0,
-      toneMapped: false,
-    });
-    this.flowLine = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(120)),
-      this.flowMaterial,
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tubeGeo = new THREE.TubeGeometry(curve, 160, 0.026, 10, false);
+    this.flowTube = new THREE.Mesh(tubeGeo, this.sunMaterial);
+    this.flowOutline = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 160, 0.044, 10, false),
+      this.inkMaterial,
     );
-    this.rimLight = new THREE.PointLight(c.lit, 0, 30, 1.6);
-    this.fog = new THREE.Fog(c.fog, 9, 46);
+    this.flowTube.add(this.flowOutline);
+
+    this.hemi = new THREE.HemisphereLight(c.sky, c.ground, c.hemi);
+    this.keyLight.intensity = c.key;
+    this.rimLight = new THREE.PointLight(c.accents[0], 0, 30, 1.6);
+    this.fog = new THREE.Fog(c.fog, 10, 48);
     this.group.add(
-      new THREE.AmbientLight("#ffffff", c.ambient),
+      this.hemi,
       this.keyLight,
       this.rimLight,
+      this.outline,
       this.base,
-      this.lit,
       this.core,
-      this.flowLine,
+      this.flowTube,
     );
 
     this.formations = chapterFormations.map((f) => getFormation(f, count));
@@ -169,54 +218,64 @@ export class CoreRig {
     const energy = Math.min(1.5, Math.abs(state.velocity) * 0.25);
     const { dummy, delay, spin } = this;
 
-    let bi = 0;
-    let li = 0;
+    const outline = this.outline;
+    const base = this.base;
     for (let k = 0; k < this.count; k++) {
-      // Staggered blend: modules leave and arrive at slightly different times.
+      // Staggered blend: modules leave and arrive at slightly different times,
+      // and land with a small overshoot (cartoon settle).
       const d = delay[k]!;
-      const wk = clamp(w * 1.35 - d * 0.35);
+      const raw = clamp(w * 1.35 - d * 0.35);
+      const wk = raw <= 0 ? 0 : raw >= 1 ? 1 : backOut(raw);
       const k3 = k * 3;
       let x = lerp(A.positions[k3]!, B.positions[k3]!, wk);
       let y = lerp(A.positions[k3 + 1]!, B.positions[k3 + 1]!, wk);
       let z = lerp(A.positions[k3 + 2]!, B.positions[k3 + 2]!, wk);
-      let sc = lerp(A.scales[k]!, B.scales[k]!, wk);
-      // Opening: modules assemble from a wide scatter.
+      let sc = lerp(A.scales[k]!, B.scales[k]!, clamp(wk));
+      // Opening: modules pop in from a wide scatter.
       if (intro < 1) {
         const spread = (1 - intro) * (6 + d * 10);
         x += Math.sin(k * 1.3) * spread;
         y += Math.cos(k * 0.7) * spread * 0.6;
         z += Math.sin(k * 2.1) * spread - (1 - intro) * 4;
-        sc *= intro;
+        const local = clamp(intro * 1.6 - d * 0.6);
+        sc *= local <= 0 ? 0 : backOut(local);
       }
-      // Mid-transition modules lift off their formation: depth during the cut.
-      const flight = Math.sin(wk * Math.PI);
+      // Mid-flight: lift off the formation path and stretch along the motion.
+      const flight = Math.sin(clamp(raw) * Math.PI);
       y += flight * Math.sin(k) * 0.6;
       z += flight * Math.cos(k * 0.5) * 0.8;
-      if (animate) y += Math.sin(time * 0.6 + k) * 0.03;
+      if (animate) y += Math.sin(time * 0.9 + k) * 0.04;
 
+      const stretch = 1 + flight * 0.38 + energy * 0.12;
+      const squash = 1 / Math.sqrt(stretch);
       dummy.position.set(x, y, z);
-      const turn = time * 0.25 + flight * 2 + energy;
-      dummy.rotation.set(spin[k3]! * turn, spin[k3 + 1]! * turn, spin[k3 + 2]! * flight * 3);
-      const isLit = k % LIT_EVERY === 0 && li < this.litCount;
-      dummy.scale.setScalar(Math.max(0.0001, sc * (isLit ? 0.38 : 1)));
+      const turn = time * 0.18 + flight * 1.6 + energy * 0.5;
+      dummy.rotation.set(spin[k3]! * turn, spin[k3 + 1]! * turn, spin[k3 + 2]! * flight * 2);
+      const s0 = Math.max(0.0001, sc);
+      dummy.scale.set(s0 * squash, s0 * stretch, s0 * squash);
       dummy.updateMatrix();
-      if (isLit) this.lit.setMatrixAt(li++, dummy.matrix);
-      else this.base.setMatrixAt(bi++, dummy.matrix);
+      base.setMatrixAt(k, dummy.matrix);
+      dummy.scale.multiplyScalar(OUTLINE);
+      dummy.updateMatrix();
+      outline.setMatrixAt(k, dummy.matrix);
     }
-    this.base.count = bi;
-    this.lit.count = li;
-    this.base.instanceMatrix.needsUpdate = true;
-    this.lit.instanceMatrix.needsUpdate = true;
+    base.instanceMatrix.needsUpdate = true;
+    outline.instanceMatrix.needsUpdate = true;
 
     // The heart of the core glows only in the opening formation.
     const glow = (1 - clamp(p / 0.9)) * intro;
-    this.core.scale.setScalar(0.25 + glow * 0.3 + (animate ? Math.sin(time * 1.4) * 0.03 : 0));
+    const pulse = animate ? Math.sin(time * 1.6) * 0.04 : 0;
+    this.core.scale.set(
+      0.3 + glow * 0.32 + pulse,
+      0.3 + glow * 0.32 - pulse,
+      0.3 + glow * 0.32 + pulse,
+    );
     this.core.visible = glow > 0.01;
 
     // Workflow connections appear only in the Human + AI chapter.
     const flowPresence = clamp(1 - Math.abs(p - (AI_CHAPTER + 0.35)) * 1.6);
-    this.flowMaterial.opacity = flowPresence * 0.8;
-    this.flowLine.visible = flowPresence > 0.01;
+    this.flowTube.scale.setScalar(Math.max(0.0001, flowPresence));
+    this.flowTube.visible = flowPresence > 0.01;
 
     // Camera: keyframed path + skill focus + pointer parallax.
     const cam = sampleCamera(p);
@@ -264,18 +323,20 @@ export class CoreRig {
     this.keyLight.intensity =
       lerp(a.intensity, b.intensity, cam.t) * (this.theme === "light" ? 0.9 : 1);
     this.keyLight.color.copy(this.colorA.set(a.color)).lerp(this.colorB.set(b.color), cam.t);
-    this.rimLight.intensity = lerp(cam.keyFrom.rim, cam.keyTo.rim, cam.t) * 18;
+    this.rimLight.intensity = lerp(cam.keyFrom.rim, cam.keyTo.rim, cam.t) * 6;
     this.rimLight.position.set(camera.position.x - 4, camera.position.y + 2, camera.position.z - 8);
   }
 
   dispose() {
     this.geometry.dispose();
-    this.baseMaterial.dispose();
-    this.litMaterial.dispose();
+    this.ramp.dispose();
+    this.bodyMaterial.dispose();
+    this.inkMaterial.dispose();
+    this.sunMaterial.dispose();
     this.core.geometry.dispose();
-    this.flowLine.geometry.dispose();
-    this.flowMaterial.dispose();
+    this.flowTube.geometry.dispose();
+    this.flowOutline.geometry.dispose();
     this.base.dispose();
-    this.lit.dispose();
+    this.outline.dispose();
   }
 }

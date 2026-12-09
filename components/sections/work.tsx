@@ -4,6 +4,7 @@ import { labProjects, projects } from "@/content/projects";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
 import { ExternalLink } from "@/components/ui/external-link";
 import { ProjectPoster } from "@/components/ui/project-poster";
+import { cssVar, fillAt } from "@/lib/utilities/palette";
 
 const kindLabel = {
   personal: "Personal project",
@@ -51,7 +52,7 @@ export function Work() {
             >
               <Link
                 href={`/projects/${p.slug}/`}
-                className="group border-line relative block overflow-hidden rounded-[2px] border lg:col-span-7"
+                className="group sticker relative block overflow-hidden !rounded-[1.75rem] lg:col-span-7"
                 aria-hidden="true"
                 tabIndex={-1}
               >
@@ -59,18 +60,33 @@ export function Work() {
                   project={p}
                   className="ease-out-expo motion-full:lg:aspect-auto motion-full:lg:h-[58vh] aspect-[4/3] w-full transition-transform duration-1000 group-hover:scale-[1.03]"
                 />
-                <span className="meta text-fg absolute top-4 left-4">05.{i + 1}</span>
+                <span className="badge absolute top-4 left-4 !size-11 !text-base">{i + 1}</span>
               </Link>
               <div className="lg:col-span-5 lg:pl-4">
-                <p className="meta">
-                  {kindLabel[p.kind]} · {statusLabel[p.status]} · {p.year}
+                <p className="flex flex-wrap gap-2">
+                  <span className="chip" style={cssVar("--chip", fillAt(i))}>
+                    {kindLabel[p.kind]}
+                  </span>
+                  <span className="chip" style={cssVar("--chip", "var(--c-mint)")}>
+                    {statusLabel[p.status]}
+                  </span>
+                  <span className="chip" style={cssVar("--chip", "#fffaf0")}>
+                    {p.year}
+                  </span>
                 </p>
                 <h3 className="font-display text-step-4 mt-4 leading-[0.92]">{p.name}</h3>
                 <p className="text-step-1 mt-4 leading-snug">{p.tagline}</p>
                 <p className="text-muted mt-4 max-w-[48ch] text-sm">{p.role}</p>
-                <p className="meta text-faint mt-6 tracking-normal normal-case">
-                  {p.stack.slice(0, 6).join("  /  ")}
-                </p>
+                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Stack">
+                  {p.stack.slice(0, 6).map((t) => (
+                    <li
+                      key={t}
+                      className="border-line-strong text-muted rounded-full border-2 border-dashed px-3 py-0.5 text-xs font-bold"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link href={`/projects/${p.slug}/`} className="btn btn-primary">
                     Case study <ArrowRight className="size-4" aria-hidden />
@@ -84,9 +100,9 @@ export function Work() {
           ))}
           <li className="motion-full:lg:w-[38vw] motion-full:lg:shrink-0 flex flex-col justify-center">
             <p className="meta">Also in the lab</p>
-            <ul className="mt-6">
+            <ul className="mt-6 space-y-3">
               {labProjects.map((l) => (
-                <li key={l.href} className="border-line border-t py-4 last:border-b">
+                <li key={l.href} className="sticker px-5 py-4">
                   <ExternalLink
                     href={l.href}
                     className="group flex items-baseline justify-between gap-6"

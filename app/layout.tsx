@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "@/styles/globals.css";
 import { site } from "@/content/site";
@@ -10,10 +9,17 @@ import { SiteHeader } from "@/components/navigation/site-header";
 import { ScrollOrchestrator } from "@/components/motion/scroll-orchestrator";
 import { Choreographer } from "@/components/motion/choreographer";
 
-const spaceGrotesk = localFont({
-  src: "./fonts/SpaceGrotesk-Variable.woff2",
-  variable: "--font-space-grotesk",
+const fredoka = localFont({
+  src: "./fonts/Fredoka-Variable.woff2",
+  variable: "--font-fredoka",
   weight: "300 700",
+  display: "swap",
+});
+
+const nunito = localFont({
+  src: "./fonts/Nunito-Variable.woff2",
+  variable: "--font-nunito",
+  weight: "200 1000",
   display: "swap",
 });
 
@@ -78,7 +84,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-theme="dark"
       data-motion="reduced"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${GeistMono.variable}`}
     >
       <head>
         {/* Constant inline script (no user input): sets theme/motion before first paint. */}

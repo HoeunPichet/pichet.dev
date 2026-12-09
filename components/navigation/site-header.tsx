@@ -52,10 +52,13 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-8">
+          <ul className="bg-surface flex items-center gap-1 rounded-full border-2 border-(--line-strong) p-1 shadow-[3px_3px_0_var(--ink)]">
             {navItems.map((item) => (
               <li key={item.id}>
-                <Link href={`/#${item.id}`} className="meta link-underline hover:text-fg">
+                <Link
+                  href={`/#${item.id}`}
+                  className="block rounded-full px-4 py-1.5 text-sm font-bold transition-colors duration-200 hover:bg-(--c-sun) hover:text-[#1c1a33]"
+                >
                   {item.label}
                 </Link>
               </li>
@@ -69,7 +72,7 @@ export function SiteHeader() {
           <button
             ref={buttonRef}
             type="button"
-            className="border-line inline-flex size-10 items-center justify-center rounded-full border md:hidden"
+            className="bg-surface inline-flex size-10 items-center justify-center rounded-full border-2 border-(--line-strong) shadow-[2px_2px_0_var(--ink)] md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -88,16 +91,29 @@ export function SiteHeader() {
         className="section-pad bg-bg fixed inset-x-0 top-[var(--nav-h)] bottom-0 md:hidden"
       >
         <nav aria-label="Mobile">
-          <ol className="border-line flex flex-col border-t pt-6">
+          <ol className="flex flex-col gap-3 pt-6">
             {navItems.map((item, i) => (
-              <li key={item.id} className="border-line border-b">
+              <li key={item.id} className="sticker px-5">
                 <Link
                   href={`/#${item.id}`}
                   onClick={() => setOpen(false)}
-                  className="font-display text-step-3 flex items-baseline justify-between py-5"
+                  className="font-display text-step-2 flex items-center justify-between py-3"
                 >
                   {item.label}
-                  <span className="meta">0{i + 1}</span>
+                  <span
+                    className="badge !size-9 !text-sm"
+                    style={{
+                      ["--fill" as string]: [
+                        "var(--c-sun)",
+                        "var(--c-sky)",
+                        "var(--c-coral)",
+                        "var(--c-mint)",
+                        "var(--c-lilac)",
+                      ][i % 5],
+                    }}
+                  >
+                    {i + 1}
+                  </span>
                 </Link>
               </li>
             ))}

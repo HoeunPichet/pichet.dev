@@ -12,7 +12,7 @@ export function readTheme(): Theme {
 export function writeTheme(value: Theme) {
   document.documentElement.dataset.theme = value;
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", value === "light" ? "#F4F1EC" : "#060607");
+  meta?.setAttribute("content", value === "light" ? "#FFF6E6" : "#0E1020");
   try {
     localStorage.setItem(THEME_KEY, value);
   } catch {

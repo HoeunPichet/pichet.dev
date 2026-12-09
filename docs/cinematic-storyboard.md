@@ -21,12 +21,12 @@ Each chapter **holds** its formation for the first 45% and transforms over the r
 
 ## Lighting
 
-Key directional light changes position, colour and intensity per act (cool for systems, warm for journey/horizon). An accent rim light follows the camera. Bloom only on high-tier desktops in dark mode.
+Key directional light changes position, colour and intensity per act (cool for systems, warm for journey/horizon). An accent rim light follows the camera. Toon shading with ink outlines; no bloom or post-processing.
 
 ## Responsive configurations
 
 - **≥1024 px:** pinned About, horizontal Work track, full choreography.
 - **<1024 px:** natural vertical scrolling, lighter reveals, no horizontal hijack; camera pulls back on portrait screens.
-- **Low tier:** fewer modules, lower DPR, no bloom, WebGL loads on first interaction.
+- **Low tier:** fewer modules, lower DPR, WebGL loads on first interaction.
 - **Reduced motion:** no Lenis, no scroll-linked motion, canvas holds the opening composition in the hero only; all content visible.
 - **No WebGL / context lost:** static SVG composition of the core.

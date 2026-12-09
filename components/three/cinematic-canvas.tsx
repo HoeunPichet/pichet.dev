@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { advance, Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import gsap from "gsap";
 import type { QualityTier } from "@/lib/rendering/capabilities";
 import { instanceCount } from "@/lib/rendering/capabilities";
@@ -30,7 +29,6 @@ const dprFor: Record<QualityTier, [number, number]> = {
  */
 export default function CinematicCanvas({ tier, theme, animate, onContextLost }: Props) {
   const [dpr, setDpr] = useState(dprFor[tier][1]);
-  const [effects, setEffects] = useState(tier === "high");
   const lastPosition = useRef(0); // frames rendered since the last change (reduced mode)
   const dirty = useRef(true);
 
@@ -53,10 +51,9 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
     return () => gsap.ticker.remove(tick);
   }, [animate]);
 
-  const bloom = effects && animate && theme === "dark";
-
   return (
     <Canvas
+      flat
       frameloop="never"
       dpr={[dprFor[tier][0], dpr]}
       camera={{ position: [0, 0.2, 9.5], fov: 35, near: 0.1, far: 120 }}
@@ -82,24 +79,10 @@ export default function CinematicCanvas({ tier, theme, animate, onContextLost }:
     >
       <PerformanceMonitor
         onDecline={() => {
-          setEffects(false);
           setDpr((d) => Math.max(dprFor[tier][0], d - 0.25));
         }}
       />
       <EngineeringCore count={instanceCount[tier]} theme={theme} animate={animate} />
-      {bloom ? (
-        <EffectComposer multisampling={0} enableNormalPass={false}>
-          <Bloom
-            mipmapBlur
-            intensity={0.75}
-            luminanceThreshold={0.62}
-            luminanceSmoothing={0.2}
-            radius={0.6}
-          />
-        </EffectComposer>
-      ) : (
-        <></>
-      )}
     </Canvas>
   );
 }

@@ -21,31 +21,34 @@ export function Hero() {
       </div>
 
       <div className="section-pad relative">
+        <p className="speech mb-5 sm:mb-8" data-hero-fade>
+          Hi, I&apos;m {profile.displayName}.
+        </p>
         <h1
           id="top-title"
-          className="font-display text-step-6 leading-[0.86] font-medium tracking-[-0.055em] uppercase"
+          className="font-display text-step-6 leading-[0.88] font-semibold tracking-[-0.03em] uppercase"
         >
           <span className="block" data-hero-line="1">
             <span className="mask-line">
               <span>Hoeun</span>
             </span>
           </span>
-          <span className="block pl-[12vw] sm:pl-[22vw]" data-hero-line="2">
+          <span className="block pl-[10vw] sm:pl-[20vw]" data-hero-line="2">
             <span className="mask-line">
-              <span>Pichet</span>
+              <span className="outline-word">Pichet</span>
             </span>
           </span>
         </h1>
         <div className="mt-6 grid gap-6 sm:mt-10 lg:grid-cols-12" data-hero-fade>
-          <p className="meta text-fg lg:col-span-3">
-            <span
-              className="bg-accent mr-3 inline-block size-1.5 translate-y-[-2px] rounded-full"
-              aria-hidden
-            />
-            {profile.role}
+          <p className="lg:col-span-3">
+            <span className="chip">{profile.role}</span>
           </p>
-          <p className="font-display text-step-2 leading-tight tracking-tight lg:col-span-7 lg:col-start-5">
-            {profile.heroLine}
+          <p className="font-display text-step-2 leading-tight font-medium lg:col-span-7 lg:col-start-5">
+            Engineering{" "}
+            <span className="swash" style={{ ["--swash" as string]: "var(--c-sky)" }}>
+              systems
+            </span>
+            . Creating <span className="swash">experiences</span>.
           </p>
         </div>
       </div>
@@ -71,8 +74,11 @@ export function Hero() {
           data-hero-fade
         >
           <span>Scroll to begin</span>
-          <span className="bg-line relative block h-12 w-px overflow-hidden" aria-hidden>
-            <span className="bg-fg absolute inset-x-0 top-0 h-1/2 animate-[scroll-cue_2.4s_var(--ease-cinematic)_infinite]" />
+          <span
+            className="border-ink relative flex h-12 w-7 justify-center rounded-full border-2 bg-[var(--surface)] pt-2"
+            aria-hidden
+          >
+            <span className="bg-sun block size-2 animate-[scroll-cue_2.2s_var(--ease-cinematic)_infinite] rounded-full" />
           </span>
         </a>
       </div>

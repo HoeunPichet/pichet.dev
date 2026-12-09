@@ -3,6 +3,7 @@ import { journey } from "@/content/journey";
 import { Chapter, ActLabel } from "@/components/layout/chapter";
 import { ExternalLink } from "@/components/ui/external-link";
 import { cn } from "@/lib/utilities/cn";
+import { cssVar, fillAt } from "@/lib/utilities/palette";
 
 export function Journey() {
   return (
@@ -16,7 +17,7 @@ export function Journey() {
             journey
           </h2>
         </div>
-        <p className="meta self-end tracking-normal normal-case lg:col-span-4 lg:col-start-9">
+        <p className="text-muted self-end lg:col-span-4 lg:col-start-9">
           Thematic milestones. Each links to public work that shows the stage; dates are only
           implied by those repositories.
         </p>
@@ -33,8 +34,10 @@ export function Journey() {
             data-journey-path
             d="M50 0 C 90 120, 10 240, 50 360 S 90 600, 50 720 S 10 900, 50 1000"
             fill="none"
-            stroke="var(--accent)"
-            strokeWidth="1.2"
+            stroke="var(--sun)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray="2 14"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
@@ -49,37 +52,36 @@ export function Journey() {
                 data-stage-num
                 aria-hidden
                 className={cn(
-                  "font-display text-step-5 text-faint leading-none lg:row-start-1",
+                  "lg:row-start-1 lg:self-center",
                   i % 2
                     ? "lg:col-span-4 lg:col-start-8"
-                    : "lg:col-span-4 lg:col-start-2 lg:text-right",
+                    : "lg:col-span-4 lg:col-start-2 lg:flex lg:justify-end",
                 )}
               >
-                {stage.marker}
+                <span
+                  className="badge !text-step-2 !h-16 !w-16"
+                  style={cssVar("--fill", fillAt(i))}
+                >
+                  {stage.marker}
+                </span>
               </span>
               <div
                 data-stage-body
                 className={cn(
-                  "lg:row-start-1",
-                  i % 2
-                    ? "lg:col-span-4 lg:col-start-2 lg:text-right"
-                    : "lg:col-span-4 lg:col-start-8",
+                  "sticker p-6 lg:row-start-1 lg:p-8",
+                  i % 2 ? "lg:col-span-5 lg:col-start-2" : "lg:col-span-5 lg:col-start-8",
                 )}
               >
                 <h3 className="font-display text-step-2">{stage.title}</h3>
                 <p className="text-muted mt-3">{stage.body}</p>
                 {stage.artefacts ? (
-                  <ul
-                    className={cn(
-                      "mt-4 flex flex-wrap gap-x-5 gap-y-2",
-                      i % 2 ? "lg:justify-end" : "",
-                    )}
-                  >
+                  <ul className={cn("mt-5 flex flex-wrap gap-2")}>
                     {stage.artefacts.map((a) => (
                       <li key={a.href}>
                         <ExternalLink
                           href={a.href}
-                          className="meta link-underline hover:text-fg inline-flex items-center gap-1"
+                          className="chip transition-transform duration-300 ease-(--ease-pop) hover:-translate-y-0.5"
+                          style={cssVar("--chip", fillAt(i + 1))}
                         >
                           {a.label}
                           <ArrowUpRight className="size-3" aria-hidden />

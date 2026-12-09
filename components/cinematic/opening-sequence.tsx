@@ -42,8 +42,9 @@ export function OpeningSequence() {
         className="opening__mark"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="square"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
         <path pathLength={1} d="M10 9v30" />
         <path pathLength={1} d="M10 25h16" />

@@ -69,12 +69,12 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               </li>
             </ol>
           </nav>
-          <h1 className="font-display text-step-6 mt-10 leading-[0.86] tracking-[-0.05em]">
+          <h1 className="font-display outline-word text-step-6 mt-10 leading-[0.9]">
             <MaskLines lines={[project.name]} />
           </h1>
           <div className="mt-10 grid gap-8 lg:grid-cols-12">
             <p className="text-step-2 leading-tight lg:col-span-7">{project.tagline}</p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm lg:col-span-4 lg:col-start-9">
+            <dl className="sticker grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-5 text-sm lg:col-span-4 lg:col-start-9">
               <dt className="meta">Type</dt>
               <dd>{kindLabel[project.kind]}</dd>
               <dt className="meta">Year</dt>
@@ -88,7 +88,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </header>
 
         <div className="section-pad mt-16 overflow-hidden">
-          <div className="border-line overflow-hidden border">
+          <div className="sticker overflow-hidden !rounded-[1.75rem]">
             <ProjectPoster project={project} className="aspect-[16/9] w-full" />
           </div>
           <p className="meta text-faint mt-3 tracking-normal normal-case">
@@ -101,9 +101,9 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           <aside className="space-y-10 lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:col-span-3 lg:self-start">
             <div>
               <h2 className="meta mb-3">Stack</h2>
-              <ul className="space-y-1.5 text-sm">
+              <ul className="flex flex-wrap gap-2">
                 {project.stack.map((s) => (
-                  <li key={s} className="border-line border-t pt-1.5">
+                  <li key={s} className="chip">
                     {s}
                   </li>
                 ))}
@@ -133,7 +133,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               </h2>
               <ul className="grid gap-x-10 sm:grid-cols-2">
                 {project.features.map((f) => (
-                  <li key={f} className="border-line border-t py-3">
+                  <li key={f} className="border-line border-t-2 border-dashed py-3">
                     {f}
                   </li>
                 ))}
@@ -146,7 +146,9 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               <ol className="space-y-14">
                 {project.decisions.map((d, i) => (
                   <li key={d.title} data-cs-block className="grid gap-4 sm:grid-cols-[4rem_1fr]">
-                    <span className="meta">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="badge !size-11 !text-base" aria-hidden>
+                      {i + 1}
+                    </span>
                     <div>
                       <h3 className="font-display text-step-2 leading-tight">{d.title}</h3>
                       {d.body.map((b) => (
@@ -165,7 +167,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               </h2>
               <ul className="space-y-5">
                 {project.lessons.map((l) => (
-                  <li key={l} className="border-accent text-step-1 border-l-2 pl-5 leading-snug">
+                  <li key={l} className="sticker-fill text-step-1 px-5 py-4 leading-snug">
                     {l}
                   </li>
                 ))}
@@ -177,7 +179,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
       <nav
         aria-label="More projects"
-        className="section-pad border-line mt-36 grid border-t sm:grid-cols-2"
+        className="section-pad border-line mt-36 grid border-t-2 border-dashed sm:grid-cols-2"
       >
         <Link href={`/projects/${prev.slug}/`} className="group py-10 sm:pr-8">
           <span className="meta inline-flex items-center gap-2">

@@ -68,12 +68,15 @@ export function CinematicStage() {
   const showCanvas = Boolean(caps?.webgl && ready && !lost);
   const stageRef = useRef<HTMLDivElement>(null);
 
-  // Dim the scene behind text-heavy chapters; full strength for the opening.
+  // Dim the scene behind text-heavy chapters so copy stays clean; full
+  // strength for the opening, and lifted again for the "next chapter" horizon.
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const update = () => {
-      const dim = 1 - 0.35 * smoothstep(0.35, 1, sceneState.position);
+      const p = sceneState.position;
+      const horizon = smoothstep(8.5, 9.1, p) * (1 - smoothstep(9.7, 10.2, p));
+      const dim = 1 - 0.64 * smoothstep(0.35, 1, p) + 0.34 * horizon;
       el.style.opacity = dim.toFixed(3);
     };
     update();

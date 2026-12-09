@@ -12,6 +12,8 @@ Measured on 7 Dec 2026 against the production static export (`pnpm build`, serve
 | Mobile #2 | 82   | 97   | 100            | 100 | 2.0 s | 2.0 s | 520 ms | 0   | 4.5 s       |
 | Desktop   | 99   | 97   | 100            | 100 | 0.4 s | 0.4 s | 90 ms  | 0   | 1.3 s       |
 
+**After the cartoon redesign (9 Dec 2026, same conditions):** mobile 83 / 97 / 100 / 100 (FCP 2.0 s, LCP 2.0 s, TBT 470 ms, CLS 0); desktop 99 / 97 / 100 / 100 (LCP 0.4 s, TBT 40 ms, CLS 0). Removing bloom and post-processing offset the cost of the outline meshes and the two new fonts.
+
 Targets: LCP ≤ 2.5 s ✅, CLS ≤ 0.1 ✅, desktop performance ≥ 90 ✅, SEO ≥ 95 ✅. Mobile performance is **below the ~90 target** (82–83). Accessibility shows 97 because Lighthouse samples below-the-fold elements mid-way through their scroll reveal; axe-core checks in reduced-motion mode report no serious or critical issues in either theme. INP was not measured (needs field data or a scripted interaction trace).
 
 ### What changed during tuning
@@ -29,7 +31,7 @@ The largest remaining long task is React hydration (~200 ms real time, ~800 ms a
 ## Bundle
 
 - First load: framework + GSAP/Lenis + page ≈ 0.5 MB of JS (uncompressed).
-- Three.js + R3F + drei + postprocessing ≈ 1.0 MB uncompressed, loaded lazily and only when WebGL is used.
+- Three.js + R3F + drei ≈ 1.0 MB uncompressed, loaded lazily and only when WebGL is used.
 - Fonts: 3 self-hosted variable WOFF2 files. No images on the home page except SVG.
 
 ## Runtime checks (Playwright, Chromium)
